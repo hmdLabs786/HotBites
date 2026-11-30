@@ -17,7 +17,6 @@ const Badge = ({
     lg: 'text-sm px-3.5 py-1.5 gap-2',
   };
 
-  // Special handling for spice levels
   if (spiceLevel) {
     const spiceConfig = {
       None: {

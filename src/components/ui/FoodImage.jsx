@@ -13,7 +13,6 @@ const FoodImage = ({
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Sync if src prop changes
   React.useEffect(() => {
     setImgSrc(src || fallbackSrc);
     setHasError(false);

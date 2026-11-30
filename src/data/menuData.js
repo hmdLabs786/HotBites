@@ -1,9 +1,3 @@
-/**
- * Hot Bites - Restaurant Menu Dataset & Metadata
- * Location: Nazimabad No. 5, Karachi
- * Phone: +92 309 2792622
- * Pricing: Pakistani Rupee (PKR - Rs.)
- */
 
 export const FALLBACK_FOOD_IMAGE = "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80";
 
@@ -101,7 +95,6 @@ export const CATEGORIES = [
 ];
 
 export const MENU_ITEMS = [
-  // ================= 0. SPECIAL COMBO & HOT DEALS =================
   {
     id: "midnight-zinger-combo",
     name: "Midnight Zinger Craver Deal",
@@ -218,7 +211,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 1. FAST FOOD =================
   {
     id: "classic-zinger-burger",
     name: "Crispy Zinger Burger",
@@ -343,7 +335,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 2. BBQ =================
   {
     id: "chicken-tikka",
     name: "Chicken Tikka (Charcoal Grill)",
@@ -462,7 +453,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 3. KARAHI =================
   {
     id: "chicken-karahi",
     name: "Karachi Chicken Karahi",
@@ -537,7 +527,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 4. HANDI =================
   {
     id: "chicken-makhni-handi",
     name: "Chicken Makhni Handi",
@@ -610,7 +599,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 5. BIRYANI =================
   {
     id: "spicy-chicken-biryani",
     name: "Karachi Spicy Chicken Biryani",
@@ -685,7 +673,6 @@ export const MENU_ITEMS = [
     ],
   },
 
-  // ================= 6. COLD DRINKS =================
   {
     id: "pepsi-cold-drink",
     name: "Pepsi Cola",
@@ -792,7 +779,6 @@ export const MENU_ITEMS = [
     addOns: [],
   },
 
-  // ================= 7. SIDES & EXTRAS =================
   {
     id: "roghni-naan",
     name: "Fresh Roghni Naan",
@@ -917,7 +903,6 @@ export const MENU_ITEMS = [
   },
 ];
 
-// Helper functions for menu querying
 export const getItemById = (id) => MENU_ITEMS.find((item) => item.id === id);
 
 export const getItemsByCategory = (categorySlug) => {
@@ -933,7 +918,6 @@ export const getFeaturedItems = () => MENU_ITEMS.filter((item) => item.isFeature
 export const getPopularItems = () => MENU_ITEMS.filter((item) => item.isPopular);
 export const getDealItems = () => MENU_ITEMS.filter((item) => item.isDeal);
 
-// Sides & Beverages for "Frequently Ordered With" recommendations
 export const getSideRecommendations = (currentCategory) => {
   const sideIds = ["roghni-naan", "mint-raita", "pepsi-cold-drink", "sting-energy-drink", "garlic-butter-naan", "green-salad"];
   return MENU_ITEMS.filter((item) => sideIds.includes(item.id));

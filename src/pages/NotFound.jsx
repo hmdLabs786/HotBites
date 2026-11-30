@@ -9,7 +9,6 @@ const NotFound = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-20 sm:py-28 text-center space-y-8 animate-fadeIn">
-      {/* Visual Charred / Fiery Icon */}
       <div className="relative mx-auto w-28 h-28">
         <div className="absolute inset-0 bg-brand-orange/20 rounded-full blur-2xl animate-pulse" />
         <div className="relative w-28 h-28 rounded-3xl bg-gradient-to-br from-brand-surface to-[#111111] border-2 border-brand-orange/50 flex flex-col items-center justify-center shadow-ember-lg">
@@ -17,13 +16,12 @@ const NotFound = () => {
         </div>
       </div>
 
-      {/* Headline & Message */}
       <div className="space-y-3">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/50 border border-red-500/40 text-red-400 text-xs font-heading font-semibold uppercase tracking-wider">
           <span>Error 404 • Missing Order</span>
         </div>
 
-        <h1 className="font-heading font-black text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+        <h1 className="font-display text-4xl sm:text-6xl text-white tracking-tight leading-tight uppercase">
           Looks Like That Dish Got <br />
           <span className="text-ember-gradient">Burned Off The Grill! 🔥</span>
         </h1>
@@ -33,7 +31,6 @@ const NotFound = () => {
         </p>
       </div>
 
-      {/* Suggested Quick Links Grid */}
       <div className="p-6 rounded-3xl bg-brand-surface/60 border border-white/10 max-w-lg mx-auto space-y-3">
         <div className="text-xs font-heading font-bold text-zinc-300 uppercase tracking-wider">
           Popular Craving Destinations:
@@ -66,7 +63,6 @@ const NotFound = () => {
         </div>
       </div>
 
-      {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <Button to="/menu" variant="primary" size="lg" icon={UtensilsCrossed}>
           Explore Full Menu

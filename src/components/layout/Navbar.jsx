@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Flame, ShoppingBag, Menu as MenuIcon, X, Phone, Clock, MapPin } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { RESTAURANT_INFO } from '../../data/menuData';
+import BrandLogo from '../ui/BrandLogo';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,7 +29,6 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full transition-all duration-300">
-      {/* Top Quick Info Bar */}
       <div className="bg-[#121212] border-b border-brand-border/60 text-brand-gray text-xs py-1.5 px-4 hidden md:block">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-6">
@@ -56,28 +56,13 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Main Glassmorphic Navigation Bar */}
       <nav className="glass-nav border-b border-white/10 shadow-lg shadow-black/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-3 group select-none">
-              <div className="w-11 h-11 rounded-xl bg-ember-gradient flex items-center justify-center shadow-ember group-hover:scale-105 transition-transform duration-200">
-                <Flame className="w-7 h-7 text-white fill-white animate-pulse" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-heading font-black text-2xl tracking-tight text-white group-hover:text-brand-yellow transition-colors">
-                    HOT <span className="text-ember-gradient">BITES</span>
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium tracking-widest uppercase text-brand-gray -mt-1 group-hover:text-zinc-300 transition-colors">
-                  Spice Up Your Bites
-                </span>
-              </div>
+            <Link to="/" className="flex items-center gap-3 select-none">
+              <BrandLogo size="md" />
             </Link>
 
-            {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-1 bg-[#161616]/70 p-1.5 rounded-full border border-white/5">
               {navLinks.map((link) => (
                 <NavLink
@@ -96,9 +81,7 @@ const Navbar = () => {
               ))}
             </div>
 
-            {/* Right Action Icons & Mobile Toggle */}
             <div className="flex items-center gap-3">
-              {/* WhatsApp Quick Order (Desktop) */}
               <a
                 href={`https://wa.me/${RESTAURANT_INFO.whatsappNumber}?text=${encodeURIComponent(RESTAURANT_INFO.whatsappMessage)}`}
                 target="_blank"
@@ -109,7 +92,6 @@ const Navbar = () => {
                 <span>WhatsApp Order</span>
               </a>
 
-              {/* Cart Button */}
               <Link
                 to="/cart"
                 className="relative p-2.5 rounded-xl bg-brand-surface hover:bg-brand-surfaceHover border border-white/10 hover:border-brand-orange/40 text-white transition-all duration-200 group"
@@ -127,7 +109,6 @@ const Navbar = () => {
                 )}
               </Link>
 
-              {/* Mobile Menu Button */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -140,7 +121,6 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-brand-dark/95 border-b border-brand-border px-4 pt-3 pb-6 space-y-3 backdrop-blur-xl animate-fadeIn">
             <div className="flex flex-col space-y-1">
@@ -162,7 +142,6 @@ const Navbar = () => {
               ))}
             </div>
 
-            {/* Mobile Contact & Info Summary */}
             <div className="pt-4 border-t border-white/10 space-y-2 text-xs text-brand-gray">
               <div className="flex items-center gap-2 text-zinc-300">
                 <MapPin className="w-4 h-4 text-brand-orange shrink-0" />

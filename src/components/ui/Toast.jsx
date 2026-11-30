@@ -8,7 +8,6 @@ const Toast = ({ toast, onClose }) => {
 
   const { item, quantity, selectedVariant, selectedAddOns, customSpice, specialInstructions, unitPrice } = toast;
 
-  // Auto-dismiss after 4.5 seconds
   useEffect(() => {
     const timer = setTimeout(() => {
       onClose();
@@ -25,11 +24,9 @@ const Toast = ({ toast, onClose }) => {
       className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 max-w-sm sm:max-w-md w-full animate-slideUp"
     >
       <div className="relative rounded-2xl bg-[#181818]/95 border-2 border-brand-orange/60 shadow-ember-lg backdrop-blur-xl p-4 text-white overflow-hidden">
-        {/* Top Accent Gradient Bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-ember-gradient" />
 
         <div className="flex items-start gap-3">
-          {/* Item Thumbnail */}
           <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-white/10 relative">
             {item?.image ? (
               <FoodImage src={item.image} alt={item.name} className="w-full h-full object-cover" />
@@ -43,7 +40,6 @@ const Toast = ({ toast, onClose }) => {
             </div>
           </div>
 
-          {/* Details */}
           <div className="flex-grow space-y-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-heading font-semibold">
@@ -64,7 +60,6 @@ const Toast = ({ toast, onClose }) => {
               {item?.name}
             </h4>
 
-            {/* Customization pills */}
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-300">
               {portionLabel && (
                 <span className="px-2 py-0.5 rounded-md bg-white/10 text-zinc-200">
@@ -84,7 +79,6 @@ const Toast = ({ toast, onClose }) => {
               )}
             </div>
 
-            {/* Price and CTA */}
             <div className="pt-2 flex items-center justify-between">
               <div className="text-xs font-bold text-brand-orange font-heading">
                 Rs. {(unitPrice * quantity).toLocaleString()}

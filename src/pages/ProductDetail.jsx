@@ -21,26 +21,19 @@ const ProductDetail = () => {
     item ? item.description : null
   );
 
-  // Portion / Variant state
   const [selectedVariant, setSelectedVariant] = useState(null);
 
-  // Custom spice level override state
   const [customSpice, setCustomSpice] = useState('Hot');
 
-  // Selected add-ons array state
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
-  // Special kitchen instructions state
   const [specialInstructions, setSpecialInstructions] = useState('');
 
-  // Quantity state
   const [quantity, setQuantity] = useState(1);
 
-  // Local feedback state
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [sideAddedId, setSideAddedId] = useState(null);
 
-  // Initialize and reset states when product changes
   useEffect(() => {
     if (item) {
       if (item.variants && item.variants.length > 0) {
@@ -74,7 +67,6 @@ const ProductDetail = () => {
     );
   }
 
-  // Toggle add-on
   const handleToggleAddOn = (addOn) => {
     setSelectedAddOns((prev) => {
       const exists = prev.find((a) => a.id === addOn.id);
@@ -86,13 +78,11 @@ const ProductDetail = () => {
     });
   };
 
-  // Pricing calculations
   const variantOffset = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
   const addOnsTotal = selectedAddOns.reduce((sum, a) => sum + (a.price || 0), 0);
   const singleUnitPrice = item.price + variantOffset + addOnsTotal;
   const grandTotalPrice = singleUnitPrice * quantity;
 
-  // Add customized item to cart
   const handleAddToCart = () => {
     addToCart(
       item,
@@ -106,14 +96,12 @@ const ProductDetail = () => {
     setTimeout(() => setAddedSuccess(false), 2500);
   };
 
-  // Quick 1-click add for sides & drinks
   const handleAddSide = (sideItem) => {
     addToCart(sideItem, 1, sideItem.variants?.[0] || null, [], sideItem.spiceLevel, '');
     setSideAddedId(sideItem.id);
     setTimeout(() => setSideAddedId(null), 1800);
   };
 
-  // Recommended sides (filter out current item if it's already a side)
   const recommendedSides = getSideRecommendations(item.categoryId).filter((s) => s.id !== item.id).slice(0, 4);
 
   const spiceOptions = [
@@ -125,7 +113,6 @@ const ProductDetail = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-      {/* Back button */}
       <div>
         <Link
           to="/menu"
@@ -136,11 +123,8 @@ const ProductDetail = () => {
         </Link>
       </div>
 
-      {/* FLAGSHIP TWO-COLUMN PRODUCT SHOWCASE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* ================= LEFT COLUMN: LARGE FOOD IMAGE ================= */}
         <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-28">
-          {/* Main Visual Showcase Container with glowing ember border */}
           <div className="relative rounded-3xl overflow-hidden border-2 border-brand-orange/40 bg-[#161616] shadow-ember-lg group">
             <FoodImage
               src={item.image}
@@ -149,7 +133,6 @@ const ProductDetail = () => {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
 
-            {/* Top Badges */}
             <div className="absolute top-4 left-4 flex flex-wrap gap-2 pointer-events-none">
               <Badge variant="category" size="md">
                 {item.category}
@@ -162,7 +145,6 @@ const ProductDetail = () => {
               )}
             </div>
 
-            {/* Special Deal / Bestseller Badge */}
             <div className="absolute top-4 right-4 pointer-events-none">
               {item.isDeal ? (
                 <span className="px-3 py-1 rounded-full bg-gradient-to-r from-red-600 to-amber-500 text-white font-heading font-black text-xs shadow-ember">
@@ -175,7 +157,6 @@ const ProductDetail = () => {
               ) : null}
             </div>
 
-            {/* Bottom Floating Info Pill */}
             <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-brand-surface/90 backdrop-blur-md border border-white/10 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 text-amber-400">
                 <Star className="w-4 h-4 fill-amber-400" />
@@ -188,7 +169,6 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* Quick value trust badges */}
           <div className="grid grid-cols-3 gap-3 text-center text-xs text-zinc-400">
             <div className="p-3 rounded-2xl bg-brand-surface/60 border border-white/5">
               <span className="block text-zinc-500 text-[10px] uppercase">Service</span>
@@ -205,9 +185,7 @@ const ProductDetail = () => {
           </div>
         </div>
 
-        {/* ================= RIGHT COLUMN: DETAILS & CUSTOMIZATIONS ================= */}
         <div className="lg:col-span-6 space-y-6">
-          {/* Header & Dynamic Pricing */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               {item.spiceLevel !== 'None' && (
@@ -220,13 +198,12 @@ const ProductDetail = () => {
               )}
             </div>
 
-            <h1 className="font-heading font-black text-2xl sm:text-4xl text-white tracking-tight">
+            <h1 className="font-display text-3xl sm:text-5xl text-white tracking-tight uppercase">
               {item.name}
             </h1>
 
-            {/* Dynamic Live Price Display */}
             <div className="flex items-baseline gap-3 pt-1">
-              <span className="font-heading font-black text-3xl sm:text-4xl text-brand-orange">
+              <span className="font-display text-4xl sm:text-5xl text-brand-orange">
                 Rs. {singleUnitPrice.toLocaleString()}
               </span>
 
@@ -244,12 +221,10 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* Description */}
           <p className="text-sm text-zinc-300 leading-relaxed border-y border-white/10 py-4">
             {item.description}
           </p>
 
-          {/* ================= 1. PORTION / SIZE SELECTOR ================= */}
           {item.variants && item.variants.length > 0 && (
             <div className="space-y-2.5">
               <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400">
@@ -287,7 +262,6 @@ const ProductDetail = () => {
             </div>
           )}
 
-          {/* ================= 2. SPICE LEVEL CUSTOMIZER ================= */}
           {item.category !== 'Cold Drinks' && item.category !== 'Sides & Extras' && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -329,7 +303,6 @@ const ProductDetail = () => {
             </div>
           )}
 
-          {/* ================= 3. OPTIONAL ADD-ONS CHECKBOXES ================= */}
           {item.addOns && item.addOns.length > 0 && (
             <div className="space-y-2.5">
               <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400">
@@ -372,7 +345,6 @@ const ProductDetail = () => {
             </div>
           )}
 
-          {/* ================= 4. SPECIAL KITCHEN INSTRUCTIONS ================= */}
           <div className="space-y-2">
             <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400">
               4. Special Kitchen Instructions (Optional):
@@ -391,10 +363,8 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* ================= 5. QUANTITY & PROMINENT ADD TO ORDER BUTTON ================= */}
           <div className="pt-4 border-t border-white/10 space-y-4">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              {/* Quantity Stepper */}
               <div className="flex items-center justify-between border border-white/10 bg-brand-surface rounded-xl p-1 sm:w-36">
                 <button
                   type="button"
@@ -418,7 +388,6 @@ const ProductDetail = () => {
                 </button>
               </div>
 
-              {/* Add to Order Button */}
               <Button
                 variant="primary"
                 size="lg"
@@ -436,7 +405,6 @@ const ProductDetail = () => {
         </div>
       </div>
 
-      {/* ================= FREQUENTLY ORDERED WITH / COMPLETE YOUR MEAL ================= */}
       {recommendedSides.length > 0 && (
         <section className="pt-12 border-t border-white/10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

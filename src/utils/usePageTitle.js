@@ -1,10 +1,5 @@
 import { useEffect } from 'react';
 
-/**
- * Custom React hook to dynamically update document.title and meta description per route.
- * @param {string} title - Page title prefix
- * @param {string} description - Optional meta description
- */
 export const usePageTitle = (title, description = null) => {
   useEffect(() => {
     const baseTitle = 'Hot Bites — Nazimabad No. 5, Karachi';

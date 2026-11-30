@@ -1,10 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * ScrollToTop helper component.
- * Automatically scrolls window to top on every React Router route transition.
- */
 const ScrollToTop = () => {
   const { pathname, search } = useLocation();
 

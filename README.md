@@ -76,6 +76,28 @@ Built with **React 18**, **Vite**, **Tailwind CSS**, and **React Router v6**, de
 
 ---
 
+### ⚡ Phase 5: Gen-Z QSR Flagship Overhaul (KFC / Shake Shack Style)
+- **Bold Display Typography**:
+  - Integrated `'Anton'`, `'Archivo Black'`, `'Syne'`, and `'Space Grotesk'` from Google Fonts.
+  - Huge tight-tracked display headlines (`font-display`, `tracking-tight`, clamp scaling).
+- **Bespoke Custom Brand Logo (`BrandLogo.jsx`)**:
+  - Precision SVG geometric monogram combining stylized **"HB"** letterforms, flame crest, circular bite-mark cutout, and dynamic speed-lines in Fiery Orange (`#FF5500`) and Electric Yellow (`#FFB800`).
+- **Edge-to-Edge Full-Bleed Kinetic Studio Hero**:
+  - Dark studio aesthetic (`#080808`) with radial spotlighting behind hero dishes.
+  - Oversized background typography watermark shifting horizontally on scroll via Framer Motion `useScroll` + `useTransform`.
+  - Layered floating hero food showcase with interactive spring-smoothed 3D mouse tilt and parallax depth.
+- **Infinite Angled Kinetic Ticker Strip**:
+  - Tilted high-energy marquee scrolling continuously with Karachi food highlights.
+- **KFC-Style Visual Category Tiles**:
+  - Deep matte `#121212` cards with pop-out food imagery (`scale-110 -rotate-3` on hover) and bold typography.
+- **Modern McDonald's Style Digital Kiosk Menu**:
+  - Sticky sub-nav with glowing pills and deal counters.
+  - Tactile kiosk product tiles with dynamic spring-animated `+ Add` button.
+- **High-Contrast CTA Banner**:
+  - Fixed white-on-white button contrast issues with bold black and verified WhatsApp green buttons.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -92,6 +114,7 @@ HotBites/
 │   │   │   └── ScrollToTop.jsx  # Route change scroll-to-top handler
 │   │   └── ui/
 │   │       ├── Badge.jsx        # Spice, status & offer badges
+│   │       ├── BrandLogo.jsx    # Bespoke HB monogram & SVG flame brand mark
 │   │       ├── Button.jsx       # Primary & outline buttons with tactile feedback
 │   │       ├── Card.jsx         # Dark card container with ember hover border
 │   │       └── FoodImage.jsx    # Image loader with placeholder fallback

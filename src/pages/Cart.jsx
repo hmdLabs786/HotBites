@@ -53,7 +53,6 @@ const Cart = () => {
   const deliveryFee = calculateDeliveryFee(subtotal, 'delivery');
   const grandTotal = calculateGrandTotal(subtotal, 'delivery');
 
-  // Delivery progress towards Rs. 2,000
   const progressPercent = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
   const amountNeededForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
   const isFreeDeliveryUnlocked = subtotal >= FREE_DELIVERY_THRESHOLD || promoCode?.code === 'NAZIMABAD';
@@ -100,7 +99,6 @@ const Cart = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Page Title & Clear Cart Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2">
@@ -109,7 +107,7 @@ const Cart = () => {
               Order Review
             </span>
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-4xl text-white mt-1">
+          <h1 className="font-display text-3xl sm:text-5xl text-white mt-1 uppercase tracking-tight">
             Your Food Basket
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
@@ -127,7 +125,6 @@ const Cart = () => {
         </button>
       </div>
 
-      {/* Free Delivery Progress Bar Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#181818] to-[#121212] border border-white/10 p-4 sm:p-5 shadow-lg space-y-3">
         <div className="flex items-center justify-between text-xs sm:text-sm">
           <div className="flex items-center gap-2.5">
@@ -150,7 +147,6 @@ const Cart = () => {
           </span>
         </div>
 
-        {/* Progress Bar Track */}
         <div className="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden relative">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
@@ -163,16 +159,13 @@ const Cart = () => {
         </div>
       </div>
 
-      {/* Cart Grid: Left Items List, Right Order Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Customized Line Items */}
         <div className="lg:col-span-8 space-y-4">
           {cartItems.map((cartItem) => (
             <div
               key={cartItem.cartItemId}
               className="p-4 sm:p-5 rounded-2xl bg-brand-surface/75 border border-white/10 hover:border-white/20 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm"
             >
-              {/* Item Info */}
               <div className="flex items-start sm:items-center gap-4 min-w-0">
                 <FoodImage
                   src={cartItem.item.image}
@@ -190,7 +183,6 @@ const Cart = () => {
                     </Link>
                   </div>
 
-                  {/* Portion & Custom Spice Info */}
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {cartItem.selectedVariant && (
                       <span className="px-2 py-0.5 rounded-md bg-white/10 text-zinc-200 font-semibold text-[11px]">
@@ -210,7 +202,6 @@ const Cart = () => {
                     </span>
                   </div>
 
-                  {/* Add-ons List */}
                   {cartItem.selectedAddOns && cartItem.selectedAddOns.length > 0 && (
                     <div className="text-[11px] text-zinc-400">
                       <span className="text-zinc-500 font-medium">Add-ons: </span>
@@ -222,7 +213,6 @@ const Cart = () => {
                     </div>
                   )}
 
-                  {/* Special Kitchen Instructions */}
                   {cartItem.specialInstructions && (
                     <div className="text-[11px] text-amber-300/90 italic bg-amber-950/30 px-2 py-1 rounded-md border border-amber-500/20">
                       Note: "{cartItem.specialInstructions}"
@@ -231,9 +221,7 @@ const Cart = () => {
                 </div>
               </div>
 
-              {/* Quantity Controls & Line Subtotal */}
               <div className="flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-white/5">
-                {/* Counter */}
                 <div className="flex items-center border border-white/10 bg-brand-dark rounded-xl p-1 shrink-0">
                   <button
                     type="button"
@@ -256,7 +244,6 @@ const Cart = () => {
                   </button>
                 </div>
 
-                {/* Subtotal for line item */}
                 <div className="text-right min-w-[95px]">
                   <span className="text-[10px] text-zinc-500 uppercase tracking-wider block">Total</span>
                   <span className="font-heading font-extrabold text-base text-brand-orange">
@@ -264,7 +251,6 @@ const Cart = () => {
                   </span>
                 </div>
 
-                {/* Remove button */}
                 <button
                   type="button"
                   onClick={() => removeFromCart(cartItem.cartItemId)}
@@ -278,7 +264,6 @@ const Cart = () => {
             </div>
           ))}
 
-          {/* Quick Nazimabad delivery info banner */}
           <div className="p-4 rounded-2xl bg-brand-orange/10 border border-brand-orange/20 text-xs text-zinc-300 flex items-center gap-3">
             <MapPin className="w-5 h-5 text-brand-orange shrink-0" />
             <span>
@@ -297,7 +282,6 @@ const Cart = () => {
           </div>
         </div>
 
-        {/* Right Column: Order Summary & Promo Code Sidebar */}
         <div className="lg:col-span-4">
           <div className="p-6 rounded-3xl bg-brand-surface/90 border border-white/10 space-y-6 sticky top-28 shadow-xl">
             <h3 className="font-heading font-bold text-lg text-white border-b border-white/10 pb-3 flex items-center justify-between">
@@ -307,7 +291,6 @@ const Cart = () => {
               </span>
             </h3>
 
-            {/* PROMO CODE INPUT BOX */}
             <div className="space-y-2">
               <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5 text-brand-yellow" />
@@ -315,7 +298,6 @@ const Cart = () => {
               </label>
 
               {promoCode ? (
-                /* Active Promo Chip */
                 <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-between text-xs animate-fadeIn">
                   <div className="space-y-0.5">
                     <div className="font-heading font-bold text-emerald-400 flex items-center gap-1">
@@ -334,7 +316,6 @@ const Cart = () => {
                   </button>
                 </div>
               ) : (
-                /* Promo Input Form */
                 <div className="space-y-2">
                   <div className="flex gap-2">
                     <input
@@ -361,7 +342,6 @@ const Cart = () => {
                     </Button>
                   </div>
 
-                  {/* Feedback Message */}
                   {promoFeedback && (
                     <div
                       className={`text-[11px] flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${
@@ -379,7 +359,6 @@ const Cart = () => {
                     </div>
                   )}
 
-                  {/* Quick Clickable Suggestions */}
                   <div className="pt-1 flex flex-wrap gap-1.5 text-[10px]">
                     <span className="text-zinc-500 self-center">Try:</span>
                     <button
@@ -401,7 +380,6 @@ const Cart = () => {
               )}
             </div>
 
-            {/* Calculations Breakdown */}
             <div className="space-y-3 text-sm pt-2 border-t border-white/10">
               <div className="flex justify-between text-zinc-400">
                 <span>Items Subtotal</span>
@@ -445,7 +423,6 @@ const Cart = () => {
               </div>
             </div>
 
-            {/* Proceed to Checkout CTA */}
             <Button
               to="/checkout"
               variant="primary"
@@ -469,7 +446,6 @@ const Cart = () => {
         </div>
       </div>
 
-      {/* CLEAR CART CONFIRMATION MODAL */}
       {showClearConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
           <div className="w-full max-w-sm rounded-3xl bg-[#181818] border border-white/20 p-6 space-y-4 shadow-2xl">

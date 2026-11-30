@@ -8,22 +8,18 @@ import { RESTAURANT_INFO } from '../../data/menuData';
 const Layout = () => {
   const location = useLocation();
 
-  // Scroll to top on route change
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-dark text-white selection:bg-brand-orange selection:text-white">
-      {/* Sticky Navigation */}
       <Navbar />
 
-      {/* Main Page Content */}
       <main className="flex-grow">
         <Outlet />
       </main>
 
-      {/* Floating WhatsApp Quick Action Button */}
       <a
         href={`https://wa.me/${RESTAURANT_INFO.whatsappNumber}?text=${encodeURIComponent(RESTAURANT_INFO.whatsappMessage)}`}
         target="_blank"
@@ -36,7 +32,6 @@ const Layout = () => {
         <span className="hidden sm:inline">WhatsApp Order</span>
       </a>
 
-      {/* Footer */}
       <Footer />
     </div>
   );

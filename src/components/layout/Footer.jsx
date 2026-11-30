@@ -2,11 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Flame, Phone, MapPin, Clock, MessageSquare, Heart, ShieldCheck, Truck } from 'lucide-react';
 import { RESTAURANT_INFO, CATEGORIES } from '../../data/menuData';
+import BrandLogo from '../ui/BrandLogo';
 
 const Footer = () => {
   return (
     <footer className="bg-[#0f0f0f] border-t border-brand-border/80 text-brand-gray text-sm mt-auto">
-      {/* Top Features Strip */}
       <div className="border-b border-white/5 py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex items-center gap-4 p-4 rounded-2xl bg-brand-surface/40 border border-white/5">
@@ -41,19 +41,12 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Main Footer Links */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Brand Info */}
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-ember-gradient flex items-center justify-center shadow-ember">
-                <Flame className="w-6 h-6 text-white fill-white" />
-              </div>
-              <span className="font-heading font-black text-2xl tracking-tight text-white">
-                HOT <span className="text-ember-gradient">BITES</span>
-              </span>
-            </div>
+            <Link to="/" className="inline-block">
+              <BrandLogo size="lg" />
+            </Link>
             <p className="text-xs leading-relaxed text-zinc-400">
               Spice Up Your Bites! Karachi's ultimate spot for sizzling BBQ, Desi woks, creamy Handis, juicy Zinger burgers, and authentic Nalli Biryani.
             </p>
@@ -70,7 +63,6 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div className="space-y-3">
             <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wider">
               Navigation
@@ -104,7 +96,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Top Categories */}
           <div className="space-y-3">
             <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wider">
               Popular Categories
@@ -124,7 +115,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Branch & Contact Info */}
           <div className="space-y-3">
             <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wider">
               Branch & Timings
@@ -151,7 +141,6 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Strip */}
         <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <p>© {new Date().getFullYear()} Hot Bites Karachi. All rights reserved.</p>
           <div className="flex items-center gap-1 text-zinc-400">

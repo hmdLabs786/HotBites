@@ -36,12 +36,11 @@ const Contact = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-      {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <span className="text-brand-orange text-xs font-heading font-bold uppercase tracking-wider">
           Get in Touch
         </span>
-        <h1 className="font-heading font-black text-3xl sm:text-5xl text-white">
+        <h1 className="font-display text-4xl sm:text-6xl text-white uppercase tracking-tight">
           Visit or <span className="text-ember-gradient">Call Us</span>
         </h1>
         <p className="text-sm text-zinc-400">
@@ -50,9 +49,7 @@ const Contact = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Contact Info Cards */}
         <div className="lg:col-span-5 space-y-4">
-          {/* Location Card */}
           <div className="p-6 rounded-3xl bg-brand-surface/70 border border-white/10 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-brand-orange/15 border border-brand-orange/30 flex items-center justify-center text-brand-orange">
               <MapPin className="w-5 h-5" />
@@ -66,7 +63,6 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Phone & Timings */}
           <div className="p-6 rounded-3xl bg-brand-surface/70 border border-white/10 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-brand-yellow/15 border border-brand-yellow/30 flex items-center justify-center text-brand-yellow">
               <Phone className="w-5 h-5" />
@@ -85,7 +81,6 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Opening Hours Card */}
           <div className="p-6 rounded-3xl bg-brand-surface/70 border border-white/10 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <Clock className="w-5 h-5" />
@@ -107,7 +102,6 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Direct WhatsApp Box */}
           <div className="p-5 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-white block">Prefer WhatsApp?</span>
@@ -125,7 +119,6 @@ const Contact = () => {
           </div>
         </div>
 
-        {/* Right: Message Form */}
         <div className="lg:col-span-7">
           <div className="p-6 sm:p-8 rounded-3xl bg-brand-surface/70 border border-white/10 space-y-6">
             <div>

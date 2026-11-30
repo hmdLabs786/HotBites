@@ -49,14 +49,12 @@ const KARACHI_AREAS = [
   'Other Karachi Location'
 ];
 
-// Helper: Pakistani Mobile Phone Validator
 const isValidPakistaniMobile = (phoneStr) => {
   if (!phoneStr) return false;
   const clean = phoneStr.replace(/[\s-]/g, '');
   return /^((\+923|03|923)\d{9})$/.test(clean);
 };
 
-// Helper: Full Name Validator
 const isValidFullName = (nameStr) => {
   if (!nameStr) return false;
   const trimmed = nameStr.trim();
@@ -78,10 +76,8 @@ const Checkout = () => {
     setLastOrder
   } = useCart();
 
-  // Order Type: 'delivery' | 'pickup'
   const [orderType, setOrderType] = useState('delivery');
 
-  // Customer form inputs
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
@@ -89,15 +85,13 @@ const Checkout = () => {
     sector: KARACHI_AREAS[0],
     address: '',
     instructions: '',
-    paymentMethod: 'cod', // 'cod' | 'online'
+    paymentMethod: 'cod',
   });
 
-  // Validation errors map
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Active or completed order state
   const [completedOrder, setCompletedOrder] = useState(lastOrder || null);
 
   usePageTitle(
@@ -112,7 +106,6 @@ const Checkout = () => {
   const deliveryFee = calculateDeliveryFee(subtotal, orderType);
   const grandTotal = calculateGrandTotal(subtotal, orderType);
 
-  // Real-time validation field checker
   const validateField = (field, value) => {
     let error = null;
 
@@ -172,7 +165,6 @@ const Checkout = () => {
     setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
-  // Switch Order Type
   const handleOrderTypeChange = (type) => {
     setOrderType(type);
     if (type === 'pickup') {
@@ -184,7 +176,6 @@ const Checkout = () => {
     }
   };
 
-  // Form submit handler with strict validation
   const handleSubmitOrder = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -214,12 +205,10 @@ const Checkout = () => {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setIsSubmitting(false);
-      // Smooth scroll to first error
       window.scrollTo({ top: 180, behavior: 'smooth' });
       return;
     }
 
-    // Success: Generate Order Record
     const orderId = `#HB-${Math.floor(1000 + Math.random() * 9000)}`;
     const cleanFullName = sanitizeName(formData.fullName, 50);
     const cleanPhone = sanitizePhone(formData.phone, 20);
@@ -256,7 +245,6 @@ const Checkout = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Format WhatsApp message string
   const generateWhatsAppUrl = (order) => {
     let msg = `🔥 *HOT BITES — NEW ORDER RECEIPT* 🔥\n`;
     msg += `*Order Reference:* ${order.orderId}\n`;
@@ -313,15 +301,12 @@ const Checkout = () => {
     return `https://wa.me/${RESTAURANT_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`;
   };
 
-  // ================= SCENARIO 1: COMPLETED ORDER CONFIRMATION SCREEN =================
   if (completedOrder) {
     const isDelivery = completedOrder.orderType === 'delivery';
 
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 print:p-0 print:m-0">
-        {/* Animated Confirmation Header */}
         <div className="rounded-3xl bg-gradient-to-br from-[#1c1c1c] via-[#141414] to-[#0d0d0d] border border-brand-orange/40 p-8 sm:p-10 text-center space-y-4 shadow-ember relative overflow-hidden print:border-black print:bg-white print:text-black">
-          {/* Flame Icon Background Glow */}
           <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-brand-orange to-brand-yellow mx-auto flex items-center justify-center text-white shadow-ember animate-bounce print:hidden">
             <Flame className="w-10 h-10 fill-white" />
           </div>
@@ -338,13 +323,11 @@ const Checkout = () => {
             </p>
           </div>
 
-          {/* Reference ID Pill */}
           <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-brand-surface/90 border border-white/10 text-sm font-heading font-bold print:border-black print:bg-zinc-100 print:text-black">
             <span className="text-zinc-400">Order Reference:</span>
             <span className="text-brand-orange text-lg font-black">{completedOrder.orderId}</span>
           </div>
 
-          {/* WhatsApp Primary Call To Action */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 print:hidden">
             <a
               href={generateWhatsAppUrl(completedOrder)}
@@ -368,7 +351,6 @@ const Checkout = () => {
           </div>
         </div>
 
-        {/* Itemized Order Receipt Card */}
         <div id="printable-receipt" className="p-6 sm:p-8 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-6 print:border-black print:bg-white print:text-black print:p-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3 print:border-black">
             <div>
@@ -387,7 +369,6 @@ const Checkout = () => {
             </div>
           </div>
 
-          {/* Customer & Delivery Summary Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-brand-dark/80 border border-white/5 space-y-1.5 print:border-zinc-300 print:bg-zinc-50 print:text-black">
               <h3 className="font-heading font-bold text-white uppercase text-[11px] text-zinc-400 print:text-black">
@@ -417,7 +398,6 @@ const Checkout = () => {
             </div>
           </div>
 
-          {/* Itemized List */}
           <div className="space-y-3 pt-2">
             <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider print:text-black">
               Ordered Dishes ({completedOrder.items.length})
@@ -465,7 +445,6 @@ const Checkout = () => {
             </div>
           </div>
 
-          {/* Price Calculation Summary */}
           <div className="pt-2 space-y-2 text-xs">
             <div className="flex justify-between text-zinc-400 print:text-zinc-700">
               <span>Items Subtotal:</span>
@@ -506,14 +485,12 @@ const Checkout = () => {
           </div>
         </div>
 
-        {/* Action Bottom Links */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 print:hidden">
           <Button
             to="/menu"
             variant="secondary"
             icon={ArrowLeft}
             onClick={() => {
-              // Reset order state for new orders
               setCompletedOrder(null);
             }}
           >
@@ -532,7 +509,6 @@ const Checkout = () => {
     );
   }
 
-  // ================= SCENARIO 2: EMPTY CART GUARD =================
   if (cartItems.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-6">
@@ -554,10 +530,8 @@ const Checkout = () => {
     );
   }
 
-  // ================= SCENARIO 3: ACTIVE CHECKOUT FORM =================
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Back to Cart link */}
       <div>
         <Link
           to="/cart"
@@ -568,16 +542,15 @@ const Checkout = () => {
         </Link>
       </div>
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-brand-orange animate-ping" />
-            <span className="text-xs font-heading font-bold uppercase tracking-wider text-brand-orange">
-              Phase 3 Final Checkout
+            <span className="text-xs font-heading font-black uppercase tracking-widest text-brand-orange">
+              SECURE CHECKOUT
             </span>
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-4xl text-white mt-1">
+          <h1 className="font-display text-3xl sm:text-5xl text-white mt-1 uppercase tracking-tight">
             Complete Your Karachi Order
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
@@ -592,10 +565,8 @@ const Checkout = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Checkout Form */}
         <div className="lg:col-span-7">
           <form onSubmit={handleSubmitOrder} noValidate className="space-y-6">
-            {/* ORDER TYPE SELECTOR TOGGLE */}
             <div className="p-5 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-3">
               <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400">
                 1. Select Delivery or Pickup:
@@ -666,7 +637,6 @@ const Checkout = () => {
               )}
             </div>
 
-            {/* CUSTOMER INFORMATION BOX */}
             <div className="p-6 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-4">
               <h2 className="font-heading font-bold text-base text-white flex items-center gap-2">
                 <User className="w-4 h-4 text-brand-orange" />
@@ -674,7 +644,6 @@ const Checkout = () => {
               </h2>
 
               <div className="space-y-4">
-                {/* Full Name */}
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-zinc-300 flex items-center justify-between">
                     <span>Full Name *</span>
@@ -701,7 +670,6 @@ const Checkout = () => {
                   )}
                 </div>
 
-                {/* Mobile Phone & Alternate Phone */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-zinc-300 flex items-center justify-between">
@@ -758,7 +726,6 @@ const Checkout = () => {
               </div>
             </div>
 
-            {/* DELIVERY ADDRESS BOX (Only shown if Home Delivery) */}
             {orderType === 'delivery' && (
               <div className="p-6 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-4 animate-fadeIn">
                 <h2 className="font-heading font-bold text-base text-white flex items-center gap-2">
@@ -767,7 +734,6 @@ const Checkout = () => {
                 </h2>
 
                 <div className="space-y-4">
-                  {/* Sector / Area Dropdown */}
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-zinc-300">
                       Karachi Sector / Area *
@@ -786,7 +752,6 @@ const Checkout = () => {
                     </select>
                   </div>
 
-                  {/* Complete Street Address */}
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-zinc-300 flex items-center justify-between">
                       <span>Complete Street Address & Landmark *</span>
@@ -816,7 +781,6 @@ const Checkout = () => {
               </div>
             )}
 
-            {/* SPECIAL RIDER / KITCHEN INSTRUCTIONS */}
             <div className="p-6 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-2">
               <label className="block text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5 text-brand-yellow" />
@@ -832,7 +796,6 @@ const Checkout = () => {
               />
             </div>
 
-            {/* PAYMENT METHOD SELECTOR */}
             <div className="p-6 rounded-3xl bg-brand-surface/80 border border-white/10 space-y-4">
               <h2 className="font-heading font-bold text-base text-white flex items-center gap-2">
                 <Banknote className="w-4 h-4 text-emerald-400" />
@@ -840,7 +803,6 @@ const Checkout = () => {
               </h2>
 
               <div className="space-y-3">
-                {/* Cash on Delivery */}
                 <label className={`p-4 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
                   formData.paymentMethod === 'cod'
                     ? 'border-brand-orange bg-brand-orange/10 shadow-ember ring-1 ring-brand-orange'
@@ -871,7 +833,6 @@ const Checkout = () => {
                   </span>
                 </label>
 
-                {/* Online Transfer */}
                 <label className={`p-4 rounded-2xl border transition-all flex items-start justify-between cursor-pointer ${
                   formData.paymentMethod === 'online'
                     ? 'border-emerald-500 bg-emerald-950/20 shadow-md ring-1 ring-emerald-500'
@@ -894,7 +855,6 @@ const Checkout = () => {
                         Transfer amount directly and share payment screenshot on WhatsApp.
                       </span>
 
-                      {/* Online Bank Details Expandable Card */}
                       {formData.paymentMethod === 'online' && (
                         <div className="mt-3 p-3.5 rounded-xl bg-black/60 border border-white/10 text-xs space-y-1.5 text-zinc-300 animate-fadeIn">
                           <div className="text-emerald-400 font-bold uppercase text-[10px] tracking-wider">
@@ -923,7 +883,6 @@ const Checkout = () => {
               </div>
             </div>
 
-            {/* SUBMIT BUTTON */}
             <Button
               type="submit"
               variant="primary"
@@ -940,7 +899,6 @@ const Checkout = () => {
           </form>
         </div>
 
-        {/* Right Column: Sticky Itemized Order Summary */}
         <div className="lg:col-span-5 space-y-6">
           <div className="p-6 rounded-3xl bg-brand-surface/90 border border-white/10 space-y-5 sticky top-28 shadow-xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -952,7 +910,6 @@ const Checkout = () => {
               </span>
             </div>
 
-            {/* Scrollable list of items */}
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {cartItems.map((ci) => (
                 <div
@@ -999,7 +956,6 @@ const Checkout = () => {
               ))}
             </div>
 
-            {/* Pricing Breakdown */}
             <div className="space-y-2.5 text-xs pt-3 border-t border-white/10">
               <div className="flex justify-between text-zinc-400">
                 <span>Items Subtotal</span>
@@ -1041,7 +997,6 @@ const Checkout = () => {
               </div>
             </div>
 
-            {/* Trust and Safety Banner */}
             <div className="p-3 rounded-2xl bg-brand-dark/70 border border-white/5 space-y-1 text-center text-[11px] text-zinc-400">
               <div className="flex items-center justify-center gap-1.5 text-emerald-400 font-semibold">
                 <ShieldCheck className="w-4 h-4" />
