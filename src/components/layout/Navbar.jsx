@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Flame, ShoppingBag, Menu as MenuIcon, X, Phone, Clock, MapPin } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -6,8 +6,17 @@ import { RESTAURANT_INFO } from '../../data/menuData';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [badgeBounced, setBadgeBounced] = useState(false);
   const { getCartCount } = useCart();
   const cartCount = getCartCount();
+
+  useEffect(() => {
+    if (cartCount > 0) {
+      setBadgeBounced(true);
+      const timer = setTimeout(() => setBadgeBounced(false), 900);
+      return () => clearTimeout(timer);
+    }
+  }, [cartCount]);
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -108,7 +117,11 @@ const Navbar = () => {
               >
                 <ShoppingBag className="w-5 h-5 text-zinc-300 group-hover:text-brand-orange transition-colors" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-ember-gradient text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-brand-dark shadow-ember animate-bounce">
+                  <span
+                    className={`absolute -top-1.5 -right-1.5 bg-ember-gradient text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-brand-dark shadow-ember transition-all duration-300 ${
+                      badgeBounced ? 'scale-125 animate-bounce ring-4 ring-brand-orange/40' : 'scale-100'
+                    }`}
+                  >
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}

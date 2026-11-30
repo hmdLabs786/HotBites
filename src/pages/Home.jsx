@@ -7,8 +7,14 @@ import Card from '../components/ui/Card';
 import FoodImage from '../components/ui/FoodImage';
 import { CATEGORIES, getFeaturedItems, RESTAURANT_INFO } from '../data/menuData';
 import { useCart } from '../context/CartContext';
+import usePageTitle from '../utils/usePageTitle';
 
 const Home = () => {
+  usePageTitle(
+    'Spice Up Your Bites | Nazimabad No. 5, Karachi',
+    "Karachi's craving capital for sizzling charcoal BBQ, loaded Zinger burgers, authentic Desi Karahi, creamy Handis, and fragrant Nalli Biryani in Nazimabad."
+  );
+
   const featuredItems = getFeaturedItems();
   const { addToCart } = useCart();
   const [addedId, setAddedId] = React.useState(null);
@@ -92,12 +98,14 @@ const Home = () => {
             </div>
 
             {/* Hero Right Visual Banner */}
-            <div className="lg:col-span-5 relative">
+            <div className="lg:col-span-5 relative group">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Glowing border backdrop */}
-                <div className="absolute -inset-1 bg-ember-gradient rounded-3xl blur-xl opacity-40 animate-pulse" />
+                {/* Multi-layer Glowing Ember Aura Backdrop */}
+                <div className="absolute -inset-4 bg-gradient-to-r from-brand-orange/40 via-brand-yellow/30 to-red-600/30 rounded-[36px] blur-2xl opacity-60 group-hover:opacity-85 transition-opacity duration-700 animate-pulse" />
+                <div className="absolute -top-6 -right-6 w-32 h-32 bg-brand-yellow/30 rounded-full blur-xl animate-float" />
+                <div className="absolute -bottom-6 -left-6 w-36 h-36 bg-brand-orange/30 rounded-full blur-xl animate-float" />
 
-                <div className="relative rounded-3xl overflow-hidden border border-white/20 bg-[#161616] shadow-2xl">
+                <div className="relative rounded-3xl overflow-hidden border-2 border-brand-orange/40 bg-[#161616] shadow-ember-lg group-hover:border-brand-orange/70 transition-all duration-500">
                   <FoodImage
                     src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80"
                     alt="Hot Bites Grilled BBQ Karachi"

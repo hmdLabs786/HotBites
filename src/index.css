@@ -75,6 +75,35 @@
   .animate-slideUp {
     animation: slideUpFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
+
+  /* Floating ember aura animation */
+  @keyframes floatSlow {
+    0%, 100% {
+      transform: translateY(0px) scale(1);
+    }
+    50% {
+      transform: translateY(-10px) scale(1.05);
+    }
+  }
+
+  .animate-float {
+    animation: floatSlow 6s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlowSlow {
+    0%, 100% {
+      opacity: 0.5;
+      transform: scale(0.98);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.02);
+    }
+  }
+
+  .animate-pulseGlow {
+    animation: pulseGlowSlow 4s ease-in-out infinite;
+  }
 }
 
 /* Custom dark scrollbar */

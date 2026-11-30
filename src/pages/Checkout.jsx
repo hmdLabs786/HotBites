@@ -26,6 +26,13 @@ import { useCart } from '../context/CartContext';
 import { RESTAURANT_INFO } from '../data/menuData';
 import Button from '../components/ui/Button';
 import FoodImage from '../components/ui/FoodImage';
+import {
+  sanitizeName,
+  sanitizePhone,
+  sanitizeAddress,
+  sanitizeInstructions
+} from '../utils/sanitize';
+import usePageTitle from '../utils/usePageTitle';
 
 const KARACHI_AREAS = [
   'Nazimabad No. 5 (Primary Hub)',
@@ -92,6 +99,13 @@ const Checkout = () => {
 
   // Active or completed order state
   const [completedOrder, setCompletedOrder] = useState(lastOrder || null);
+
+  usePageTitle(
+    completedOrder
+      ? `Order Confirmed ${completedOrder.orderId} | Hot Bites Karachi`
+      : 'Secure Delivery Checkout | Hot Bites Karachi',
+    'Complete your Karachi delivery details and place your order with Cash on Delivery or Online Transfer.'
+  );
 
   const subtotal = getCartTotal();
   const discount = calculateDiscount(subtotal);
@@ -207,16 +221,22 @@ const Checkout = () => {
 
     // Success: Generate Order Record
     const orderId = `#HB-${Math.floor(1000 + Math.random() * 9000)}`;
+    const cleanFullName = sanitizeName(formData.fullName, 50);
+    const cleanPhone = sanitizePhone(formData.phone, 20);
+    const cleanAltPhone = formData.alternatePhone ? sanitizePhone(formData.alternatePhone, 20) : null;
+    const cleanAddress = orderType === 'delivery' ? sanitizeAddress(formData.address, 200) : 'Pickup Counter, Plot 3-B, Nazimabad No. 5, Karachi';
+    const cleanInstructions = formData.instructions ? sanitizeInstructions(formData.instructions, 120) : null;
+
     const placedOrder = {
       orderId,
       orderType,
       customer: {
-        fullName: formData.fullName.trim(),
-        phone: formData.phone.trim(),
-        alternatePhone: formData.alternatePhone.trim() || null,
+        fullName: cleanFullName,
+        phone: cleanPhone,
+        alternatePhone: cleanAltPhone,
         sector: orderType === 'delivery' ? formData.sector : 'Nazimabad No. 5 (Branch Counter)',
-        address: orderType === 'delivery' ? formData.address.trim() : 'Pickup Counter, Plot 3-B, Nazimabad No. 5, Karachi',
-        instructions: formData.instructions.trim() || null,
+        address: cleanAddress,
+        instructions: cleanInstructions,
       },
       items: [...cartItems],
       subtotal,

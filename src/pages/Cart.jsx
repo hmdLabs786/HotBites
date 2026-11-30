@@ -22,6 +22,7 @@ import { RESTAURANT_INFO } from '../data/menuData';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import FoodImage from '../components/ui/FoodImage';
+import usePageTitle from '../utils/usePageTitle';
 
 const Cart = () => {
   const {
@@ -37,6 +38,11 @@ const Cart = () => {
     calculateDeliveryFee,
     calculateGrandTotal
   } = useCart();
+
+  usePageTitle(
+    cartItems.length > 0 ? `Your Basket (${cartItems.length}) | Hot Bites Karachi` : 'Your Cart is Empty',
+    'Review your selected dishes, apply discount vouchers, and calculate Karachi delivery.'
+  );
 
   const [promoInput, setPromoInput] = useState('');
   const [promoFeedback, setPromoFeedback] = useState(null);

@@ -2,8 +2,15 @@ import React, { useState } from 'react';
 import { MapPin, Phone, Clock, MessageSquare, Mail, Send, CheckCircle } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/menuData';
 import Button from '../components/ui/Button';
+import usePageTitle from '../utils/usePageTitle';
+import { sanitizeName, sanitizePhone, sanitizeText } from '../utils/sanitize';
 
 const Contact = () => {
+  usePageTitle(
+    'Contact & Location — Nazimabad No. 5 | Hot Bites Karachi',
+    'Visit Hot Bites in Nazimabad No. 5, Karachi or contact helpline +92 309 2792622 for food deliveries, reservations, and catering.'
+  );
+
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -14,6 +21,12 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanData = {
+      name: sanitizeName(formData.name, 50),
+      phone: sanitizePhone(formData.phone, 20),
+      subject: sanitizeText(formData.subject, 50),
+      message: sanitizeText(formData.message, 500),
+    };
     setSubmitted(true);
     setTimeout(() => {
       setFormData({ name: '', phone: '', subject: 'General Inquiry', message: '' });

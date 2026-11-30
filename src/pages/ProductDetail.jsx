@@ -7,6 +7,7 @@ import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import FoodImage from '../components/ui/FoodImage';
 import { useCart } from '../context/CartContext';
+import usePageTitle from '../utils/usePageTitle';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -14,6 +15,11 @@ const ProductDetail = () => {
   const { addToCart } = useCart();
 
   const item = useMemo(() => getItemById(id), [id]);
+
+  usePageTitle(
+    item ? `${item.name} — Order Online | Hot Bites Karachi` : 'Dish Not Found',
+    item ? item.description : null
+  );
 
   // Portion / Variant state
   const [selectedVariant, setSelectedVariant] = useState(null);

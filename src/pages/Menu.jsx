@@ -7,8 +7,14 @@ import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import FoodImage from '../components/ui/FoodImage';
 import { useCart } from '../context/CartContext';
+import usePageTitle from '../utils/usePageTitle';
 
 const Menu = () => {
+  usePageTitle(
+    'Full Flavor Menu | Hot Bites Karachi BBQ, Karahi & Burgers',
+    'Browse our full Karachi restaurant menu featuring authentic Charcoal BBQ, sizzling Karahi, Handi, Biryani, and Burgers in Nazimabad.'
+  );
+
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategoryParam = searchParams.get('category') || 'all';
 

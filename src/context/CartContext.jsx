@@ -1,5 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import Toast from '../components/ui/Toast';
+import {
+  safeGetStorage,
+  safeSetStorage,
+  safeGetSession,
+  safeSetSession,
+  sanitizeInstructions,
+  sanitizePromoCode
+} from '../utils/sanitize';
 
 const CartContext = createContext();
 
@@ -34,59 +42,37 @@ export const VALID_PROMO_CODES = {
 };
 
 export const CartProvider = ({ children }) => {
-  // Cart Items State
+  // Cart Items State with schema validation (must be Array)
   const [cartItems, setCartItems] = useState(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.warn("Could not load cart from localStorage", e);
-      return [];
-    }
+    return safeGetStorage(CART_STORAGE_KEY, [], (data) => Array.isArray(data));
   });
 
-  // Active Promo Code State
+  // Active Promo Code State with schema validation (must have code & type)
   const [promoCode, setPromoCode] = useState(() => {
-    try {
-      const saved = localStorage.getItem(PROMO_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
+    return safeGetStorage(PROMO_STORAGE_KEY, null, (data) => data && typeof data.code === 'string');
   });
 
   // Last Placed Order State (for persistent receipt viewing across refreshes)
   const [lastOrder, setLastOrderState] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
+    return safeGetSession(LAST_ORDER_STORAGE_KEY, null, (data) => data && typeof data.orderId === 'string');
   });
 
   // Global Toast state
   const [toast, setToast] = useState({ show: false });
 
-  // Sync cart items to localStorage
+  // Sync cart items to localStorage safely
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch (e) {
-      console.warn("Could not save cart to localStorage", e);
-    }
+    safeSetStorage(CART_STORAGE_KEY, cartItems);
   }, [cartItems]);
 
-  // Sync promo code to localStorage
+  // Sync promo code to localStorage safely
   useEffect(() => {
-    try {
-      if (promoCode) {
-        localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoCode));
-      } else {
+    if (promoCode) {
+      safeSetStorage(PROMO_STORAGE_KEY, promoCode);
+    } else {
+      try {
         localStorage.removeItem(PROMO_STORAGE_KEY);
-      }
-    } catch (e) {
-      console.warn("Could not sync promo to localStorage", e);
+      } catch (e) {}
     }
   }, [promoCode]);
 
@@ -112,10 +98,11 @@ export const CartProvider = ({ children }) => {
     customSpice = null,
     specialInstructions = ''
   ) => {
+    const sanitizedInstructions = sanitizeInstructions(specialInstructions, 120);
     const variantId = selectedVariant ? selectedVariant.id : 'default';
     const spiceKey = customSpice || item.spiceLevel || 'default';
     const addOnsKey = (selectedAddOns || []).map((a) => a.id).sort().join('-');
-    const instructionsClean = (specialInstructions || '').trim().toLowerCase().slice(0, 30);
+    const instructionsClean = sanitizedInstructions.toLowerCase().slice(0, 30);
     const cartItemId = `${item.id}-${variantId}-${spiceKey}-${addOnsKey}${instructionsClean ? '-' + encodeURIComponent(instructionsClean) : ''}`;
 
     const variantPrice = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
@@ -142,7 +129,7 @@ export const CartProvider = ({ children }) => {
           selectedVariant,
           selectedAddOns,
           customSpice: customSpice || item.spiceLevel,
-          specialInstructions: (specialInstructions || '').trim(),
+          specialInstructions: sanitizedInstructions,
           unitPrice,
           addedAt: new Date().toISOString(),
         },
@@ -156,7 +143,7 @@ export const CartProvider = ({ children }) => {
       selectedVariant,
       selectedAddOns,
       customSpice: customSpice || item.spiceLevel,
-      specialInstructions: (specialInstructions || '').trim(),
+      specialInstructions: sanitizedInstructions,
       unitPrice,
     });
   };
@@ -210,9 +197,9 @@ export const CartProvider = ({ children }) => {
    * Promo Code Management
    */
   const applyPromoCode = (inputCode) => {
-    const cleanCode = (inputCode || '').trim().toUpperCase();
+    const cleanCode = sanitizePromoCode(inputCode, 20);
     if (!cleanCode) {
-      return { success: false, message: 'Please enter a voucher code.' };
+      return { success: false, message: 'Please enter a valid voucher code.' };
     }
 
     const matchedPromo = VALID_PROMO_CODES[cleanCode];
@@ -278,20 +265,14 @@ export const CartProvider = ({ children }) => {
    */
   const setLastOrder = (orderData) => {
     setLastOrderState(orderData);
-    try {
-      sessionStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(orderData));
-    } catch (e) {
-      console.warn("Could not save last order to sessionStorage", e);
-    }
+    safeSetSession(LAST_ORDER_STORAGE_KEY, orderData);
   };
 
   const clearLastOrder = () => {
     setLastOrderState(null);
     try {
       sessionStorage.removeItem(LAST_ORDER_STORAGE_KEY);
-    } catch (e) {
-      console.warn("Could not clear last order from sessionStorage", e);
-    }
+    } catch (e) {}
   };
 
   return (
