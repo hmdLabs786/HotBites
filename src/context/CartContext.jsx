@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import Toast from '../components/ui/Toast';
 
 const CartContext = createContext();
 
@@ -15,6 +16,9 @@ export const CartProvider = ({ children }) => {
     }
   });
 
+  // Global Toast state
+  const [toast, setToast] = useState({ show: false });
+
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -23,16 +27,36 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
+  const showToast = (toastData) => {
+    setToast({
+      show: true,
+      ...toastData,
+    });
+  };
+
+  const hideToast = () => {
+    setToast({ show: false });
+  };
+
   /**
-   * Adds an item to the cart with optional variant and add-ons.
+   * Adds an item to the cart with distinct customizations (variant, spice, add-ons, instructions).
    */
-  const addToCart = (item, quantity = 1, selectedVariant = null, selectedAddOns = []) => {
+  const addToCart = (
+    item,
+    quantity = 1,
+    selectedVariant = null,
+    selectedAddOns = [],
+    customSpice = null,
+    specialInstructions = ''
+  ) => {
     const variantId = selectedVariant ? selectedVariant.id : 'default';
-    const addOnsKey = selectedAddOns.map(a => a.id).sort().join('-');
-    const cartItemId = `${item.id}-${variantId}-${addOnsKey}`;
+    const spiceKey = customSpice || item.spiceLevel || 'default';
+    const addOnsKey = (selectedAddOns || []).map((a) => a.id).sort().join('-');
+    const instructionsClean = (specialInstructions || '').trim().toLowerCase().slice(0, 30);
+    const cartItemId = `${item.id}-${variantId}-${spiceKey}-${addOnsKey}${instructionsClean ? '-' + encodeURIComponent(instructionsClean) : ''}`;
 
     const variantPrice = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
-    const addOnsTotal = selectedAddOns.reduce((sum, addOn) => sum + (addOn.price || 0), 0);
+    const addOnsTotal = (selectedAddOns || []).reduce((sum, addOn) => sum + (addOn.price || 0), 0);
     const unitPrice = item.price + variantPrice + addOnsTotal;
 
     setCartItems((prev) => {
@@ -54,10 +78,23 @@ export const CartProvider = ({ children }) => {
           quantity,
           selectedVariant,
           selectedAddOns,
+          customSpice: customSpice || item.spiceLevel,
+          specialInstructions: (specialInstructions || '').trim(),
           unitPrice,
           addedAt: new Date().toISOString(),
         },
       ];
+    });
+
+    // Trigger visual toast confirmation
+    showToast({
+      item,
+      quantity,
+      selectedVariant,
+      selectedAddOns,
+      customSpice: customSpice || item.spiceLevel,
+      specialInstructions: (specialInstructions || '').trim(),
+      unitPrice,
     });
   };
 
@@ -116,9 +153,13 @@ export const CartProvider = ({ children }) => {
         clearCart,
         getCartTotal,
         getCartCount,
+        toast,
+        showToast,
+        hideToast,
       }}
     >
       {children}
+      <Toast toast={toast} onClose={hideToast} />
     </CartContext.Provider>
   );
 };

@@ -4,6 +4,7 @@ import { Flame, ArrowRight, Clock, MapPin, Truck, Star, Phone, MessageSquare, Sp
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
+import FoodImage from '../components/ui/FoodImage';
 import { CATEGORIES, getFeaturedItems, RESTAURANT_INFO } from '../data/menuData';
 import { useCart } from '../context/CartContext';
 
@@ -15,7 +16,8 @@ const Home = () => {
   const handleQuickAdd = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(item, 1);
+    const defaultVariant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+    addToCart(item, 1, defaultVariant, [], item.spiceLevel, '');
     setAddedId(item.id);
     setTimeout(() => setAddedId(null), 1800);
   };
@@ -96,12 +98,12 @@ const Home = () => {
                 <div className="absolute -inset-1 bg-ember-gradient rounded-3xl blur-xl opacity-40 animate-pulse" />
 
                 <div className="relative rounded-3xl overflow-hidden border border-white/20 bg-[#161616] shadow-2xl">
-                  <img
+                  <FoodImage
                     src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80"
                     alt="Hot Bites Grilled BBQ Karachi"
-                    className="w-full h-80 sm:h-96 object-cover object-center transform hover:scale-105 transition-transform duration-700"
+                    className="w-full h-80 sm:h-96 object-cover object-center transform group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent pointer-events-none" />
 
                   {/* Floating Price & Badge Tag */}
                   <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-brand-surface/90 backdrop-blur-md border border-white/10 flex items-center justify-between">
@@ -156,13 +158,12 @@ const Home = () => {
             >
               {/* Category Image Preview */}
               <div className="h-32 sm:h-36 rounded-xl overflow-hidden mb-4 relative">
-                <img
+                <FoodImage
                   src={cat.image}
                   alt={cat.name}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
                 <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-heading font-semibold text-zinc-300">
                   {cat.itemCount} Items
                 </span>
@@ -231,14 +232,13 @@ const Home = () => {
           {featuredItems.map((item) => (
             <Card key={item.id} className="flex flex-col h-full group">
               {/* Product Image */}
-              <div className="relative h-48 overflow-hidden">
-                <img
+              <div className="relative h-48 overflow-hidden bg-brand-surface">
+                <FoodImage
                   src={item.image}
                   alt={item.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#161616] via-transparent to-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#161616] via-transparent to-black/30 pointer-events-none" />
 
                 {/* Badges Overlay */}
                 <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

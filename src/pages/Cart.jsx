@@ -4,6 +4,7 @@ import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ArrowLeft, ShieldCheck, M
 import { useCart } from '../context/CartContext';
 import { RESTAURANT_INFO } from '../data/menuData';
 import Button from '../components/ui/Button';
+import FoodImage from '../components/ui/FoodImage';
 
 const Cart = () => {
   const { cartItems, updateQuantity, removeFromCart, clearCart, getCartTotal } = useCart();
@@ -67,10 +68,10 @@ const Cart = () => {
             >
               {/* Product Info */}
               <div className="flex items-center gap-4">
-                <img
+                <FoodImage
                   src={cartItem.item.image}
                   alt={cartItem.item.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0 border border-white/10"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl shrink-0 border border-white/10"
                 />
                 <div className="space-y-1">
                   <Link
@@ -80,17 +81,31 @@ const Cart = () => {
                     {cartItem.item.name}
                   </Link>
 
-                  {/* Variant info */}
-                  {cartItem.selectedVariant && (
-                    <div className="text-xs text-brand-orange font-medium">
-                      Portion: {cartItem.selectedVariant.label}
-                    </div>
-                  )}
+                  {/* Portion & Custom Spice Info */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {cartItem.selectedVariant && (
+                      <span className="text-brand-orange font-medium">
+                        {cartItem.selectedVariant.label}
+                      </span>
+                    )}
+                    {cartItem.customSpice && cartItem.customSpice !== 'None' && (
+                      <span className="px-1.5 py-0.5 rounded bg-orange-950/60 border border-orange-500/30 text-orange-300 text-[10px]">
+                        🔥 {cartItem.customSpice}
+                      </span>
+                    )}
+                  </div>
 
                   {/* Add-ons list */}
                   {cartItem.selectedAddOns && cartItem.selectedAddOns.length > 0 && (
                     <div className="text-[11px] text-zinc-400">
                       Add-ons: {cartItem.selectedAddOns.map((a) => a.label).join(', ')}
+                    </div>
+                  )}
+
+                  {/* Special Kitchen Instructions */}
+                  {cartItem.specialInstructions && (
+                    <div className="text-[11px] text-amber-300/90 italic">
+                      Note: "{cartItem.specialInstructions}"
                     </div>
                   )}
 

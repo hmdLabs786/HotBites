@@ -251,9 +251,15 @@ const Checkout = () => {
                     <div>
                       <span className="text-white font-medium">{ci.item.name}</span>
                       <span className="text-zinc-500 ml-1.5">x {ci.quantity}</span>
-                      {ci.selectedVariant && (
-                        <div className="text-[10px] text-zinc-400">{ci.selectedVariant.label}</div>
-                      )}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400 mt-0.5">
+                        {ci.selectedVariant && <span>{ci.selectedVariant.label}</span>}
+                        {ci.customSpice && ci.customSpice !== 'None' && (
+                          <span className="text-brand-orange">({ci.customSpice})</span>
+                        )}
+                        {ci.selectedAddOns?.length > 0 && (
+                          <span>+{ci.selectedAddOns.length} extra</span>
+                        )}
+                      </div>
                     </div>
                     <span className="font-bold text-white">
                       Rs. {(ci.unitPrice * ci.quantity).toLocaleString()}

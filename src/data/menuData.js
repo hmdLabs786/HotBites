@@ -5,6 +5,8 @@
  * Pricing: Pakistani Rupee (PKR - Rs.)
  */
 
+export const FALLBACK_FOOD_IMAGE = "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80";
+
 export const RESTAURANT_INFO = {
   name: "Hot Bites",
   tagline: "Spice Up Your Bites",
@@ -23,6 +25,16 @@ export const RESTAURANT_INFO = {
 };
 
 export const CATEGORIES = [
+  {
+    id: "deals",
+    name: "Hot Deals",
+    slug: "deals",
+    tagline: "High-value combos & family feast platters",
+    icon: "Sparkles",
+    image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    itemCount: 4,
+    isSpecial: true,
+  },
   {
     id: "fast-food",
     name: "Fast Food",
@@ -89,6 +101,123 @@ export const CATEGORIES = [
 ];
 
 export const MENU_ITEMS = [
+  // ================= 0. SPECIAL COMBO & HOT DEALS =================
+  {
+    id: "midnight-zinger-combo",
+    name: "Midnight Zinger Craver Deal",
+    category: "Fast Food",
+    categoryId: "fast-food",
+    isDeal: true,
+    dealBadge: "Hot Deal",
+    originalPrice: 790,
+    discountText: "Save Rs. 140",
+    price: 650,
+    spiceLevel: "Hot",
+    spiceRating: 3,
+    isPopular: true,
+    isFeatured: true,
+    rating: 4.9,
+    reviewsCount: 340,
+    prepTime: "15-20 mins",
+    image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80",
+    description: "The ultimate late-night Karachi hunger buster! 1x Crunchy Zinger Burger, 1x Salted Golden French Fries, and 1x Chilled 345ml Soft Drink of your choice.",
+    variants: [
+      { id: "regular-deal", label: "Single Zinger + Fries + Regular Drink", priceOffset: 0 },
+      { id: "mighty-deal", label: "Upgrade to Mighty Double Zinger (+Rs. 220)", priceOffset: 220 },
+    ],
+    addOns: [
+      { id: "cheese-slice", label: "Melted Cheddar Cheese Slice", price: 60 },
+      { id: "fire-dip", label: "Hot Bites Fire Garlic Mayo Dip", price: 70 },
+      { id: "nuggets-4pcs", label: "4 Pcs Crispy Chicken Nuggets", price: 180 },
+    ],
+  },
+  {
+    id: "karachi-karahi-dawat-feast",
+    name: "Karahi Dawat Family Feast",
+    category: "Karahi",
+    categoryId: "karahi",
+    isDeal: true,
+    dealBadge: "Family Feast",
+    originalPrice: 2520,
+    discountText: "Save Rs. 370",
+    price: 2150,
+    spiceLevel: "Hot",
+    spiceRating: 3,
+    isPopular: true,
+    isFeatured: true,
+    rating: 5.0,
+    reviewsCount: 290,
+    prepTime: "25-30 mins",
+    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80",
+    description: "Full Karachi Dawat experience! 1 Kg Desi Chicken Karahi cooked with fresh tomatoes and ginger, 4x Hot Roghni Naans, 1x Chilled Zeera Raita, and 1x 1.5L Family Soft Drink.",
+    variants: [
+      { id: "full-chicken-feast", label: "Full 1 Kg Chicken Karahi Feast (Serves 4)", priceOffset: 0 },
+      { id: "shinwari-mutton-feast", label: "Upgrade to Shinwari Mutton Feast (+Rs. 1,400)", priceOffset: 1400 },
+    ],
+    addOns: [
+      { id: "extra-roghni-naan", label: "Extra Hot Roghni Naan", price: 80 },
+      { id: "salad-bowl", label: "Fresh Kachumar Salad Bowl", price: 70 },
+      { id: "desi-ghee-tarka", label: "Desi Ghee Tarka Sizzle", price: 150 },
+    ],
+  },
+  {
+    id: "hot-bites-bbq-platter",
+    name: "Hot Bites Grand BBQ Platter",
+    category: "BBQ",
+    categoryId: "bbq",
+    isDeal: true,
+    dealBadge: "Best Value Platter",
+    originalPrice: 2800,
+    discountText: "Save Rs. 350",
+    price: 2450,
+    spiceLevel: "Hot",
+    spiceRating: 3,
+    isPopular: true,
+    isFeatured: true,
+    rating: 5.0,
+    reviewsCount: 420,
+    prepTime: "30-35 mins",
+    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80",
+    description: "The ultimate Karachi BBQ feast! Includes 1 Chicken Tikka, 4 pcs Malai Boti, 4 pcs Bihari Boti, 2 Beef Seekh Kababs, 2 Chicken Reshmi Kababs, 3 Puri Parathas, Raita, and Salad.",
+    variants: [
+      { id: "platter-3-4", label: "Serves 3-4 Persons", priceOffset: 0 },
+      { id: "mega-platter", label: "Mega Feast (Serves 6) (+Rs. 1,400)", priceOffset: 1400 },
+    ],
+    addOns: [
+      { id: "extra-parathas", label: "2x Extra Puri Parathas", price: 170 },
+      { id: "pepsi-1-5l", label: "Chilled Pepsi 1.5L", price: 230 },
+      { id: "mint-raita", label: "Extra Mint Raita Tub", price: 60 },
+    ],
+  },
+  {
+    id: "biryani-buddy-deal",
+    name: "Biryani Cravers Twin Combo",
+    category: "Biryani",
+    categoryId: "biryani",
+    isDeal: true,
+    dealBadge: "Twin Combo",
+    originalPrice: 1100,
+    discountText: "Save Rs. 180",
+    price: 920,
+    spiceLevel: "Hot",
+    spiceRating: 3,
+    isPopular: true,
+    isFeatured: false,
+    rating: 4.9,
+    reviewsCount: 260,
+    prepTime: "15 mins",
+    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
+    description: "2x Steaming plates of Karachi Spicy Chicken Biryani (with Aloo), served with 2x Cups of refreshing Mint Raita and 2x Chilled 345ml Soft Drinks.",
+    variants: [
+      { id: "standard-twin", label: "2x Single Chicken Biryani Plates", priceOffset: 0 },
+      { id: "nalli-upgrade", label: "1x Chicken + 1x Beef Nalli Biryani (+Rs. 320)", priceOffset: 320 },
+    ],
+    addOns: [
+      { id: "extra-spiced-aloo", label: "2x Extra Spiced Potatoes", price: 80 },
+      { id: "green-salad", label: "Crisp Green Salad Bowl", price: 70 },
+    ],
+  },
+
   // ================= 1. FAST FOOD =================
   {
     id: "classic-zinger-burger",
@@ -97,7 +226,7 @@ export const MENU_ITEMS = [
     categoryId: "fast-food",
     price: 490,
     spiceLevel: "Hot",
-    spiceRating: 3, // 1: Mild, 2: Medium, 3: Hot, 4: Fiery
+    spiceRating: 3,
     isPopular: true,
     isFeatured: true,
     rating: 4.8,
@@ -252,7 +381,7 @@ export const MENU_ITEMS = [
     rating: 4.9,
     reviewsCount: 220,
     prepTime: "20 mins",
-    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=800&q=80",
     description: "Melt-in-your-mouth boneless chicken cubes marinated in fresh milk cream, green cardamom, white pepper, and mild cashew paste, charcoal-grilled to succulent perfection.",
     variants: [
       { id: "single-plate", label: "Standard Skewer (8 Boneless Cubes)", priceOffset: 0 },
@@ -330,30 +459,6 @@ export const MENU_ITEMS = [
     addOns: [
       { id: "roghni-naan", label: "Roghni Naan", price: 100 },
       { id: "raita", label: "Mint Raita", price: 60 },
-    ],
-  },
-  {
-    id: "hot-bites-bbq-platter",
-    name: "Hot Bites Grand BBQ Platter",
-    category: "BBQ",
-    categoryId: "bbq",
-    price: 2450,
-    spiceLevel: "Hot",
-    spiceRating: 3,
-    isPopular: true,
-    isFeatured: true,
-    rating: 5.0,
-    reviewsCount: 420,
-    prepTime: "30-35 mins",
-    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80",
-    description: "The ultimate Karachi BBQ feast! Includes 1 Chicken Tikka, 4 pcs Malai Boti, 4 pcs Bihari Boti, 2 Beef Seekh Kababs, 2 Chicken Reshmi Kababs, 3 Puri Parathas, Raita, and Salad.",
-    variants: [
-      { id: "platter-3-4", label: "Serves 3-4 Persons", priceOffset: 0 },
-      { id: "mega-platter", label: "Mega Feast (Serves 6) (+Rs. 1,400)", priceOffset: 1400 },
-    ],
-    addOns: [
-      { id: "extra-parathas", label: "2x Extra Puri Parathas", price: 170 },
-      { id: "pepsi-1-5l", label: "Chilled Pepsi 1.5L", price: 230 },
     ],
   },
 
@@ -817,6 +922,7 @@ export const getItemById = (id) => MENU_ITEMS.find((item) => item.id === id);
 
 export const getItemsByCategory = (categorySlug) => {
   if (!categorySlug || categorySlug === "all") return MENU_ITEMS;
+  if (categorySlug === "deals") return MENU_ITEMS.filter((item) => item.isDeal);
   return MENU_ITEMS.filter(
     (item) => item.categoryId.toLowerCase() === categorySlug.toLowerCase() ||
               item.category.toLowerCase() === categorySlug.toLowerCase()
@@ -825,3 +931,10 @@ export const getItemsByCategory = (categorySlug) => {
 
 export const getFeaturedItems = () => MENU_ITEMS.filter((item) => item.isFeatured);
 export const getPopularItems = () => MENU_ITEMS.filter((item) => item.isPopular);
+export const getDealItems = () => MENU_ITEMS.filter((item) => item.isDeal);
+
+// Sides & Beverages for "Frequently Ordered With" recommendations
+export const getSideRecommendations = (currentCategory) => {
+  const sideIds = ["roghni-naan", "mint-raita", "pepsi-cold-drink", "sting-energy-drink", "garlic-butter-naan", "green-salad"];
+  return MENU_ITEMS.filter((item) => sideIds.includes(item.id));
+};
