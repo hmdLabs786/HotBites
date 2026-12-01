@@ -243,6 +243,8 @@ export const CartProvider = ({ children }) => {
         updateQuantity,
         clearCart,
         getCartTotal,
+        getCartSubtotal: getCartTotal,
+        subtotal: getCartTotal(),
         getCartCount,
         promoCode,
         applyPromoCode,

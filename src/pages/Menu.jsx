@@ -1,44 +1,50 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
   Flame,
-  SlidersHorizontal,
-  ArrowUpDown,
   Plus,
-  Check,
-  Clock,
-  Sparkles,
-  X,
-  ChevronRight,
+  Minus,
+  Trash2,
+  ShoppingBag,
   ChevronLeft,
-  Utensils,
+  ChevronRight,
+  ArrowRight,
+  X,
+  Sparkles,
 } from 'lucide-react';
-import { MENU_ITEMS, CATEGORIES } from '../data/menuData';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
-import Button from '../components/ui/Button';
+import { MENU_ITEMS, CATEGORIES, FALLBACK_FOOD_IMAGE } from '../data/menuData';
 import FoodImage from '../components/ui/FoodImage';
+import ProductCard from '../components/ui/ProductCard';
 import { useCart } from '../context/CartContext';
 import usePageTitle from '../utils/usePageTitle';
 
 const Menu = () => {
   usePageTitle(
-    'Full Flavor Menu | Hot Bites Karachi BBQ, Karahi & Burgers',
-    'Browse our full Karachi restaurant menu featuring authentic Charcoal BBQ, sizzling Karahi, Handi, Biryani, and Burgers in Nazimabad.'
+    'Menu | Hot Bites Karachi — Fast Food, BBQ, Karahi & Biryani',
+    'Order online from Hot Bites Nazimabad No. 5. Browse Zinger burgers, Charcoal BBQ, Karahi, Handi, Biryani & Deals.'
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategoryParam = searchParams.get('category') || 'all';
+  const urlQuery = searchParams.get('q') || '';
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedSpice, setSelectedSpice] = useState('all');
-  const [sortBy, setSortBy] = useState('default');
+  const [searchTerm, setSearchTerm] = useState(urlQuery);
   const [quickAddedId, setQuickAddedId] = useState(null);
-
   const scrollContainerRef = useRef(null);
-  const { addToCart } = useCart();
+
+  const {
+    cartItems,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    getCartCount,
+    getCartSubtotal,
+  } = useCart();
+
+  useEffect(() => {
+    setSearchTerm(urlQuery);
+  }, [urlQuery]);
 
   const handleCategoryChange = (slug) => {
     if (slug === 'all') {
@@ -51,21 +57,22 @@ const Menu = () => {
 
   const scrollCategories = (direction) => {
     if (scrollContainerRef.current) {
-      const scrollAmount = direction === 'left' ? -220 : 220;
-      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      const scrollAmount = direction === 'left' ? -240 : 240;
+      scrollContainerRef.current.scrollBy({
+        left: scrollAmount,
+        behavior: 'smooth',
+      });
     }
   };
 
   const handleQuickAdd = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-
     const defaultVariant =
       item.variants && item.variants.length > 0 ? item.variants[0] : null;
-
     addToCart(item, 1, defaultVariant, [], item.spiceLevel, '');
     setQuickAddedId(item.id);
-    setTimeout(() => setQuickAddedId(null), 1800);
+    setTimeout(() => setQuickAddedId(null), 1500);
   };
 
   const filteredItems = useMemo(() => {
@@ -79,49 +86,59 @@ const Menu = () => {
           item.category.toLowerCase() === activeCategoryParam.toLowerCase();
       }
 
+      const q = searchTerm.trim().toLowerCase();
       const matchSearch =
-        searchTerm.trim() === '' ||
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.category.toLowerCase().includes(searchTerm.toLowerCase());
+        q === '' ||
+        item.name.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
 
-      const matchSpice =
-        selectedSpice === 'all' || item.spiceLevel === selectedSpice;
-
-      return matchCategory && matchSearch && matchSpice;
-    }).sort((a, b) => {
-      if (sortBy === 'price-low') return a.price - b.price;
-      if (sortBy === 'price-high') return b.price - a.price;
-      if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
-      return 0;
+      return matchCategory && matchSearch;
     });
-  }, [activeCategoryParam, searchTerm, selectedSpice, sortBy]);
+  }, [activeCategoryParam, searchTerm]);
 
-  const dealCount = MENU_ITEMS.filter((i) => i.isDeal).length;
+  const groupedSections = useMemo(() => {
+    if (activeCategoryParam !== 'all' || searchTerm.trim() !== '') {
+      const label =
+        activeCategoryParam === 'deals'
+          ? 'HOT DEALS'
+          : activeCategoryParam === 'all'
+          ? 'SEARCH RESULTS'
+          : CATEGORIES.find(
+              (c) => c.slug.toLowerCase() === activeCategoryParam.toLowerCase()
+            )?.name || activeCategoryParam;
+      return [{ id: activeCategoryParam, title: label, items: filteredItems }];
+    }
+
+    const sections = [];
+    const deals = filteredItems.filter((i) => i.isDeal);
+    if (deals.length > 0) {
+      sections.push({ id: 'deals', title: 'HOT DEALS', items: deals });
+    }
+
+    CATEGORIES.forEach((cat) => {
+      const catItems = filteredItems.filter(
+        (i) => i.categoryId === cat.id && !i.isDeal
+      );
+      if (catItems.length > 0) {
+        sections.push({ id: cat.id, title: cat.name, items: catItems });
+      }
+    });
+
+    return sections;
+  }, [filteredItems, activeCategoryParam, searchTerm]);
+
+  const totalCount = getCartCount ? getCartCount() : 0;
+  const subtotal = typeof getCartSubtotal === 'function' ? getCartSubtotal() : 0;
 
   return (
-    <div className="pb-24 space-y-8 bg-[#080808] text-white min-h-screen">
-      {/* ================= PAGE HEADER ================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#161616] border border-brand-orange/40 text-brand-orange text-xs font-heading font-black tracking-widest uppercase shadow-ember">
-          <Flame className="w-4 h-4 fill-brand-orange" />
-          <span>NAZIMABAD NO. 5 • HOT BITES MENU</span>
-        </div>
-        <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl text-white uppercase tracking-tight">
-          OUR FULL <span className="text-ember-gradient">FLAVOR VAULT</span>
-        </h1>
-        <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto font-sans leading-relaxed">
-          From fiery live-coal skewers to thick-simmered handis, crispy golden broast, and rich Nalli Biryani, made fresh to order.
-        </p>
-      </div>
-
-      {/* ================= STICKY QSR CATEGORY NAVIGATION BAR ================= */}
-      <div className="sticky top-20 z-30 bg-[#080808]/95 backdrop-blur-xl border-y border-white/10 shadow-2xl">
+    <div className="bg-[#080808] text-white min-h-screen pb-24">
+      <div className="sticky top-20 z-30 bg-[#0A0A0A]/95 backdrop-blur-xl border-b border-white/10 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex items-center">
           <button
             type="button"
             onClick={() => scrollCategories('left')}
-            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-[#181818] text-zinc-400 hover:text-white mr-2 border border-white/10 shrink-0 hover:border-brand-orange transition-colors"
+            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-[#161616] text-zinc-400 hover:text-white mr-2 border border-white/10 shrink-0 hover:border-brand-orange transition-colors cursor-pointer"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -129,58 +146,53 @@ const Menu = () => {
 
           <div
             ref={scrollContainerRef}
-            className="flex items-center gap-2 overflow-x-auto py-3.5 scrollbar-none scroll-smooth w-full"
+            className="flex items-center gap-2.5 overflow-x-auto py-3 scrollbar-none scroll-smooth w-full"
           >
             <button
               type="button"
               onClick={() => handleCategoryChange('all')}
-              className={`
-                px-5 py-2.5 rounded-full text-xs font-display tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 flex items-center gap-2 uppercase
-                ${activeCategoryParam === 'all'
-                  ? 'bg-ember-gradient text-white shadow-ember ring-2 ring-amber-400/40 scale-105'
-                  : 'bg-[#161616] text-zinc-300 hover:text-white hover:bg-white/10 border border-white/5'
-                }
-              `}
+              className={`px-4 py-2 rounded-xl text-xs font-display tracking-wider whitespace-nowrap transition-all shrink-0 flex items-center gap-2 uppercase cursor-pointer ${
+                activeCategoryParam === 'all'
+                  ? 'bg-brand-orange text-white shadow-ember'
+                  : 'bg-[#161616] text-zinc-300 hover:text-white border border-white/10'
+              }`}
             >
-              <span>All Items</span>
-              <span className="text-[10px] opacity-75 font-sans">({MENU_ITEMS.length})</span>
+              <span>ALL</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleCategoryChange('deals')}
-              className={`
-                px-5 py-2.5 rounded-full text-xs font-display tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 flex items-center gap-2 uppercase
-                ${activeCategoryParam === 'deals'
-                  ? 'bg-gradient-to-r from-red-600 via-brand-orange to-amber-500 text-white shadow-ember ring-2 ring-amber-400/50 scale-105'
-                  : 'bg-red-950/40 text-orange-300 hover:text-white border border-red-500/40 hover:border-red-500/70'
-                }
-              `}
+              className={`px-4 py-2 rounded-xl text-xs font-display tracking-wider whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 uppercase cursor-pointer ${
+                activeCategoryParam === 'deals'
+                  ? 'bg-gradient-to-r from-red-600 to-brand-orange text-white shadow-ember'
+                  : 'bg-[#161616] text-brand-yellow hover:text-white border border-brand-orange/30'
+              }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-              <span>🔥 Hot Deals</span>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-red-600 text-white font-sans">
-                {dealCount}
-              </span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>HOT DEALS</span>
             </button>
 
-            {CATEGORIES.filter((c) => !c.isSpecial).map((cat) => {
-              const isActive = activeCategoryParam.toLowerCase() === cat.slug.toLowerCase();
+            {CATEGORIES.filter((c) => !c.isSpecial && c.slug !== 'deals').map((cat) => {
+              const isActive =
+                activeCategoryParam.toLowerCase() === cat.slug.toLowerCase();
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => handleCategoryChange(cat.slug)}
-                  className={`
-                    px-5 py-2.5 rounded-full text-xs font-display tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 flex items-center gap-2 uppercase
-                    ${isActive
-                      ? 'bg-ember-gradient text-white shadow-ember ring-2 ring-amber-400/40 scale-105'
-                      : 'bg-[#161616] text-zinc-300 hover:text-white hover:bg-white/10 border border-white/5'
-                    }
-                  `}
+                  className={`pr-4 pl-1.5 py-1.5 rounded-xl text-xs font-display tracking-wider whitespace-nowrap transition-all shrink-0 flex items-center gap-2 uppercase cursor-pointer ${
+                    isActive
+                      ? 'bg-brand-orange text-white shadow-ember'
+                      : 'bg-[#161616] text-zinc-300 hover:text-white border border-white/10'
+                  }`}
                 >
+                  <img
+                    src={cat.image || FALLBACK_FOOD_IMAGE}
+                    alt={cat.name}
+                    className="w-6 h-6 rounded-lg object-cover"
+                  />
                   <span>{cat.name}</span>
-                  <span className="text-[10px] opacity-75 font-sans">({cat.itemCount})</span>
                 </button>
               );
             })}
@@ -189,7 +201,7 @@ const Menu = () => {
           <button
             type="button"
             onClick={() => scrollCategories('right')}
-            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-[#181818] text-zinc-400 hover:text-white ml-2 border border-white/10 shrink-0 hover:border-brand-orange transition-colors"
+            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-[#161616] text-zinc-400 hover:text-white ml-2 border border-white/10 shrink-0 hover:border-brand-orange transition-colors cursor-pointer"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-4 h-4" />
@@ -197,256 +209,190 @@ const Menu = () => {
         </div>
       </div>
 
-      {/* ================= SEARCH & CONTROLS ================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="bg-[#121212] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
-          <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
-            <div className="relative w-full md:max-w-md">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search burgers, biryani, karahi, tikka..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#181818] text-white placeholder-zinc-500 text-xs sm:text-sm border border-brand-border focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange transition-colors font-sans"
-              />
-              {searchTerm && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-10">
+            {groupedSections.length > 0 && filteredItems.length > 0 ? (
+              groupedSections.map((section) => (
+                <section key={section.id} className="space-y-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div className="flex items-center gap-3">
+                      <span className="w-1.5 h-7 bg-brand-orange rounded-full" />
+                      <h2 className="font-display text-2xl sm:text-3xl text-white uppercase tracking-wide">
+                        {section.title}
+                      </h2>
+                    </div>
+                    <span className="text-xs font-heading font-bold text-zinc-400 uppercase">
+                      {section.items.length} Items
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {section.items.map((item) => (
+                      <ProductCard
+                        key={item.id}
+                        item={item}
+                        onQuickAdd={handleQuickAdd}
+                        isAdded={quickAddedId === item.id}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-dashed border-white/10 bg-[#161616] p-12 text-center space-y-4">
+                <Search className="w-10 h-10 text-brand-orange mx-auto" />
+                <h3 className="font-display text-2xl text-white uppercase">
+                  NO DISHES FOUND
+                </h3>
+                <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                  Try searching for "Zinger", "Tikka", "Karahi", or "Biryani".
+                </p>
                 <button
                   type="button"
-                  onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-0.5"
-                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchTerm('');
+                    handleCategoryChange('all');
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-brand-orange text-white font-display text-sm tracking-wider uppercase cursor-pointer"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  RESET FILTERS
                 </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <div className="flex items-center gap-2 w-1/2 md:w-auto">
-                <span className="text-xs text-zinc-400 uppercase font-bold tracking-wider hidden sm:inline font-heading">
-                  Heat:
-                </span>
-                <select
-                  value={selectedSpice}
-                  onChange={(e) => setSelectedSpice(e.target.value)}
-                  className="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-[#181818] text-white text-xs font-semibold border border-brand-border focus:outline-none focus:border-brand-orange cursor-pointer"
-                >
-                  <option value="all">All Heat Levels</option>
-                  <option value="None">Non-Spicy</option>
-                  <option value="Mild">Mild Heat</option>
-                  <option value="Medium">Medium Spicy</option>
-                  <option value="Hot">Hot & Spicy</option>
-                  <option value="Fiery">Extra Fiery 🔥</option>
-                </select>
               </div>
-
-              <div className="flex items-center gap-2 w-1/2 md:w-auto">
-                <span className="text-xs text-zinc-400 uppercase font-bold tracking-wider hidden sm:inline font-heading">
-                  Sort:
-                </span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full md:w-auto px-3.5 py-2.5 rounded-xl bg-[#181818] text-white text-xs font-semibold border border-brand-border focus:outline-none focus:border-brand-orange cursor-pointer"
-                >
-                  <option value="default">Featured First</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
-                </select>
-              </div>
-            </div>
+            )}
           </div>
 
-          {(searchTerm || selectedSpice !== 'all' || activeCategoryParam !== 'all') && (
-            <div className="pt-3 border-t border-white/5 flex flex-wrap items-center justify-between text-xs text-zinc-400 gap-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-zinc-300">Active filters:</span>
-                {activeCategoryParam !== 'all' && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-brand-surface text-brand-orange font-bold border border-brand-orange/30">
-                    Category: {activeCategoryParam === 'deals' ? 'Hot Deals' : activeCategoryParam}
-                  </span>
-                )}
-                {selectedSpice !== 'all' && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-brand-surface text-brand-yellow font-bold border border-brand-yellow/30">
-                    Spice: {selectedSpice}
-                  </span>
-                )}
-                {searchTerm && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-brand-surface text-white font-medium border border-white/10">
-                    "{searchTerm}"
-                  </span>
-                )}
+          <aside className="lg:col-span-4 lg:sticky lg:top-36">
+            <div className="rounded-2xl bg-[#161616] border border-white/10 overflow-hidden shadow-2xl flex flex-col">
+              <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#121212]">
+                <div className="flex items-center gap-2.5">
+                  <ShoppingBag className="w-5 h-5 text-brand-orange" />
+                  <h3 className="font-display text-xl text-white uppercase tracking-wide">
+                    ORDER DETAILS
+                  </h3>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-brand-orange/20 text-brand-orange text-xs font-heading font-bold">
+                  {totalCount} {totalCount === 1 ? 'Item' : 'Items'}
+                </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedSpice('all');
-                  handleCategoryChange('all');
-                }}
-                className="text-brand-orange hover:text-brand-yellow font-heading font-bold uppercase tracking-wider text-[11px]"
-              >
-                Reset All Filters
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between text-xs text-zinc-400 px-1">
-          <span>
-            Displaying <strong className="text-white font-bold">{filteredItems.length}</strong> items
-          </span>
-          <span className="hidden sm:inline text-zinc-500 font-medium">
-            Nazimabad No. 5 Kitchen • Freshly Prepared Daily
-          </span>
-        </div>
-
-        {/* ================= MODERN QSR KIOSK GRID ================= */}
-        {filteredItems.length > 0 ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            <AnimatePresence>
-              {filteredItems.map((item) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
-                  key={item.id}
-                >
-                  <Card className="flex flex-col h-full group bg-[#121212] border-white/10 hover:border-brand-orange/70 hover:shadow-qsr-pop transition-all duration-300">
-                    <div className="relative h-56 overflow-hidden bg-[#181818]">
-                      <FoodImage
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-110 group-hover:-rotate-1 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/35 pointer-events-none" />
-
-                      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        <Badge variant="category" size="sm">
-                          {item.category}
-                        </Badge>
-                        {item.prepTime && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-zinc-300 border border-white/10">
-                            <Clock className="w-2.5 h-2.5 text-brand-yellow" />
-                            <span>{item.prepTime}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="absolute top-3 right-3 flex flex-col items-end gap-1 pointer-events-none">
-                        {item.isDeal && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-amber-500 text-white font-display text-[11px] shadow-ember tracking-wide uppercase">
-                            {item.dealBadge || 'HOT DEAL'}
-                          </span>
-                        )}
-                        {item.isPopular && !item.isDeal && (
-                          <span className="px-2 py-0.5 rounded-full bg-brand-orange text-white font-display text-[11px] shadow-ember tracking-wide uppercase">
-                            BESTSELLER
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="absolute bottom-2.5 left-3 pointer-events-none">
-                        {item.spiceLevel !== 'None' && (
-                          <Badge spiceLevel={item.spiceLevel} size="sm" />
-                        )}
-                      </div>
+              <div className="p-4 max-h-[420px] overflow-y-auto space-y-3">
+                {cartItems.length === 0 ? (
+                  <div className="py-12 text-center space-y-3">
+                    <div className="w-16 h-16 rounded-2xl bg-[#1F1F1F] border border-white/10 mx-auto flex items-center justify-center">
+                      <Flame className="w-8 h-8 text-brand-orange" />
                     </div>
+                    <p className="font-display text-lg text-white uppercase tracking-wide">
+                      Your order bucket is empty
+                    </p>
+                    <p className="text-xs text-zinc-400 max-w-[220px] mx-auto">
+                      Add something spicy from the menu to start your Hot Bites order!
+                    </p>
+                  </div>
+                ) : (
+                  cartItems.map((ci) => {
+                    const unitPrice = Number(ci.unitPrice || ci.item?.price || 0);
+                    const lineTotal = unitPrice * (ci.quantity || 1);
+                    const dishName = ci.item?.name || ci.name || 'Hot Bites Dish';
+                    const dishImage = ci.item?.image || ci.image || FALLBACK_FOOD_IMAGE;
+                    const portionLabel = ci.selectedVariant?.label || ci.variant?.label;
+                    const spiceLabel =
+                      ci.customSpice ||
+                      (ci.item?.spiceLevel !== 'None' ? ci.item?.spiceLevel : null);
 
-                    <div className="p-5 flex-grow flex flex-col justify-between space-y-4">
-                      <div className="space-y-1.5">
-                        <Link
-                          to={`/product/${item.id}`}
-                          className="font-display text-2xl text-white hover:text-brand-orange transition-colors block line-clamp-1 tracking-wide uppercase"
-                        >
-                          {item.name}
-                        </Link>
+                    return (
+                      <div
+                        key={ci.cartItemId}
+                        className="p-3 rounded-xl bg-[#121212] border border-white/5 flex gap-3 items-start"
+                      >
+                        <FoodImage
+                          src={dishImage}
+                          alt={dishName}
+                          className="w-14 h-14 rounded-lg object-cover shrink-0"
+                        />
 
-                        <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed font-sans">
-                          {item.description}
-                        </p>
-                      </div>
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-display text-sm text-white uppercase tracking-wide truncate">
+                              {dishName}
+                            </h4>
+                            <button
+                              type="button"
+                              onClick={() => removeFromCart(ci.cartItemId)}
+                              className="text-zinc-500 hover:text-red-500 transition-colors shrink-0 cursor-pointer"
+                              aria-label="Remove item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
 
-                      <div className="pt-3 border-t border-white/5 flex items-center justify-between">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold font-heading">
-                              {item.variants && item.variants.length > 1 ? 'From' : 'Price'}
-                            </span>
-                            {item.originalPrice && (
-                              <span className="text-[11px] text-zinc-500 line-through">
-                                Rs. {item.originalPrice}
+                          <div className="text-[11px] text-zinc-400 flex flex-wrap gap-1.5">
+                            {portionLabel && <span>{portionLabel}</span>}
+                            {spiceLabel && (
+                              <span className="text-brand-yellow">
+                                • {spiceLabel}
                               </span>
                             )}
                           </div>
-                          <div className="font-display text-2xl text-brand-orange">
-                            Rs. {item.price.toLocaleString()}
+
+                          <div className="flex items-center justify-between pt-1">
+                            <div className="inline-flex items-center bg-[#1F1F1F] rounded-lg border border-white/10">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(ci.cartItemId, ci.quantity - 1)
+                                }
+                                className="p-1.5 text-zinc-300 hover:text-white cursor-pointer"
+                                aria-label="Decrease quantity"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2 text-xs font-bold text-white">
+                                {ci.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(ci.cartItemId, ci.quantity + 1)
+                                }
+                                className="p-1.5 text-zinc-300 hover:text-white cursor-pointer"
+                                aria-label="Increase quantity"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <span className="font-display text-base text-brand-orange">
+                              Rs. {lineTotal.toLocaleString()}
+                            </span>
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-2">
-                          <Button
-                            to={`/product/${item.id}`}
-                            variant="secondary"
-                            size="sm"
-                            className="text-xs font-bold uppercase tracking-wider bg-[#181818] hover:bg-[#222] border-white/10"
-                          >
-                            Customize
-                          </Button>
-
-                          <motion.div whileTap={{ scale: 0.9 }}>
-                            <Button
-                              variant={quickAddedId === item.id ? 'secondary' : 'primary'}
-                              size="sm"
-                              onClick={(e) => handleQuickAdd(e, item)}
-                              icon={quickAddedId === item.id ? Check : Plus}
-                              title="Quick Add with standard portion"
-                              className="font-heading font-black text-xs uppercase tracking-wider shadow-ember"
-                            >
-                              {quickAddedId === item.id ? 'Added' : 'Quick Add'}
-                            </Button>
-                          </motion.div>
-                        </div>
                       </div>
-                    </div>
-                  </Card>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-white/10 p-12 text-center max-w-lg mx-auto space-y-4 bg-[#121212]">
-            <div className="w-16 h-16 rounded-2xl bg-[#181818] border border-white/10 mx-auto flex items-center justify-center text-brand-orange shadow-ember">
-              <Search className="w-8 h-8" />
+                    );
+                  })
+                )}
+              </div>
+
+              {cartItems.length > 0 && (
+                <div className="p-4 border-t border-white/10 bg-[#121212]">
+                  <Link
+                    to="/cart"
+                    className="w-full py-3.5 px-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-display text-base tracking-wider uppercase flex items-center justify-between shadow-ember transition-transform hover:scale-[1.01]"
+                  >
+                    <span>
+                      {totalCount} {totalCount === 1 ? 'Item' : 'Items'} | Rs{' '}
+                      {subtotal.toLocaleString()}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span>GO TO CART</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </Link>
+                </div>
+              )}
             </div>
-            <h3 className="font-display text-2xl text-white uppercase tracking-tight">
-              NO DISHES FOUND
-            </h3>
-            <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-              We couldn't find any items matching your active search or spice filters. Try searching for "Zinger", "Karahi", or "Biryani".
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedSpice('all');
-                handleCategoryChange('all');
-              }}
-              className="font-heading font-bold"
-            >
-              Reset Filters
-            </Button>
-          </div>
-        )}
+          </aside>
+        </div>
       </div>
     </div>
   );

@@ -4,16 +4,17 @@ import { CheckCircle2, ShoppingBag, X, ArrowRight, Flame } from 'lucide-react';
 import FoodImage from './FoodImage';
 
 const Toast = ({ toast, onClose }) => {
-  if (!toast || !toast.show) return null;
-
-  const { item, quantity, selectedVariant, selectedAddOns, customSpice, specialInstructions, unitPrice } = toast;
-
   useEffect(() => {
+    if (!toast || !toast.show) return;
     const timer = setTimeout(() => {
       onClose();
     }, 4500);
     return () => clearTimeout(timer);
   }, [toast, onClose]);
+
+  if (!toast || !toast.show) return null;
+
+  const { item, quantity, selectedVariant, selectedAddOns, customSpice, specialInstructions, unitPrice } = toast;
 
   const portionLabel = selectedVariant?.label || null;
   const spiceLabel = customSpice || (item?.spiceLevel !== 'None' ? item?.spiceLevel : null);

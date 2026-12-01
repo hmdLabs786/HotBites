@@ -13,8 +13,8 @@ import NotFound from './pages/NotFound';
 
 function App() {
   return (
-    <CartProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <CartProvider>
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -28,8 +28,8 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
-      </BrowserRouter>
-    </CartProvider>
+      </CartProvider>
+    </BrowserRouter>
   );
 }
 
